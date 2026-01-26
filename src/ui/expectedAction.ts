@@ -14,7 +14,11 @@ export const getExpectedAction = (
   lastViolation?: ViolationCode
 ) => {
   if (typeof stateValue !== "string") return null;
-  if (lastInputType === "ACCEL_TOGGLE" && (vehicle?.speed ?? 0) > 0) {
+  if (
+    lastInputType === "ACCEL_TOGGLE" &&
+    (vehicle?.speed ?? 0) > 0 &&
+    stateValue.startsWith("ST_")
+  ) {
     return null;
   }
   if (lastInputType === "MOVE_OFF" && (vehicle?.speed ?? 0) > 0) {
@@ -57,7 +61,7 @@ export const getExpectedAction = (
     case "ST_GOING_STRAIGHT":
       return { label: t("expectedAccel"), hint: "k" };
     case "LC_NEED_RM":
-      return { label: t("actionSignalRight"), hint: "s l" };
+      return { label: t("actionCheckRmRear"), hint: "m i" };
     case "LC_NEED_SIGNAL":
       return { label: t("actionSignalRight"), hint: "s l" };
     case "LC_NEED_DM":

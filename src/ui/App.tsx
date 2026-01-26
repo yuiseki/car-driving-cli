@@ -15,7 +15,6 @@ import type { Locale } from "../i18n/locale.js";
 import { makeT } from "../i18n/i18n.js";
 import { getExpectedAction } from "./expectedAction.js";
 import type { VehicleState, ViolationCode } from "../domain/types.js";
-import { getAutoTransitionDelayMs, pickNextDrill } from "./autoTransition.js";
 
 export type AppProps = {
   config: AppConfig;
@@ -23,6 +22,8 @@ export type AppProps = {
   logger: SessionLogger;
   sessionId: string;
   locale: Locale;
+  initialDrillId?: DrillId;
+  initialVehicle?: VehicleState;
 };
 
 const formatStateValue = (
@@ -72,9 +73,17 @@ const formatStateValue = (
   }
 };
 
-export const App: React.FC<AppProps> = ({ config, clock, logger, sessionId, locale }) => {
+export const App: React.FC<AppProps> = ({
+  config,
+  clock,
+  logger,
+  sessionId,
+  locale,
+  initialDrillId,
+  initialVehicle
+}) => {
   const { exit } = useApp();
-  const [drillId, setDrillId] = useState<DrillId>("move-off");
+  const [drillId, setDrillId] = useState<DrillId>(initialDrillId ?? "move-off");
   const [lastInput, setLastInput] = useState<string>("");
   const [lastInputType, setLastInputType] = useState<string>("");
   const [lastResult, setLastResult] = useState<string>("");
@@ -160,42 +169,25 @@ export const App: React.FC<AppProps> = ({ config, clock, logger, sessionId, loca
     drillId === "lane-change" ? laneSend : drillId === "signal-stop" ? signalSend : moveOffSend;
 
   useEffect(() => {
-    const eligible = drillId === "move-off" && moveOffState.value === "ST_GOING_STRAIGHT";
-    autoTransitionEligibleRef.current = eligible;
-
-    if (!eligible && autoTransitionTimeoutRef.current) {
+    if (autoTransitionTimeoutRef.current) {
       clearTimeout(autoTransitionTimeoutRef.current);
       autoTransitionTimeoutRef.current = null;
-      return;
     }
+    autoTransitionEligibleRef.current = false;
+  }, [drillId]);
 
-    if (eligible && !autoTransitionTimeoutRef.current) {
-      const delayMs = getAutoTransitionDelayMs();
-      autoTransitionTimeoutRef.current = setTimeout(() => {
-        autoTransitionTimeoutRef.current = null;
-        if (!autoTransitionEligibleRef.current) return;
-        const nextDrill = pickNextDrill();
-        setDrillId(nextDrill);
-        if (nextDrill === "lane-change") {
-          laneSend({ type: "RESET", vehicle: moveOffState.context.vehicle });
-        } else {
-          signalSend({ type: "RESET", vehicle: moveOffState.context.vehicle });
-        }
-        setLastResult(t("autoTransition", { drill: getDrillLabel(nextDrill, t) }));
-      }, delayMs);
+  useEffect(() => {
+    if (!initialVehicle) return;
+    if (initialDrillId === "lane-change") {
+      laneSend({ type: "RESET", vehicle: initialVehicle });
+    } else if (initialDrillId === "signal-stop") {
+      signalSend({ type: "RESET", vehicle: initialVehicle });
     }
-
-    return () => {
-      if (autoTransitionTimeoutRef.current) {
-        clearTimeout(autoTransitionTimeoutRef.current);
-        autoTransitionTimeoutRef.current = null;
-      }
-    };
-  }, [drillId, laneSend, moveOffState.context.vehicle, moveOffState.value, signalSend, t]);
+  }, [initialDrillId, initialVehicle, laneSend, signalSend]);
 
   useEffect(() => {
     if (drillId !== "lane-change") return;
-    if (laneState.value !== "LC_NEED_RM") return;
+    if (laneState.value !== "LC_NEED_SIGNAL") return;
     if (lastInputType !== "SIGNAL_OFF") return;
     setDrillId("move-off");
     setLastResult(t("resultMoving"));

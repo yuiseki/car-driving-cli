@@ -5,6 +5,7 @@ import { systemClock } from "./domain/clock.js";
 import { loadConfig } from "./config/loadConfig.js";
 import { createSessionLogger } from "./logging/logger.js";
 import { detectLocale } from "./i18n/locale.js";
+import type { DrillId, VehicleState } from "./domain/types.js";
 
 const run = async () => {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
@@ -17,9 +18,28 @@ const run = async () => {
   const sessionId = `session-${new Date().toISOString().replace(/[:.]/g, "-")}`;
   const logger = await createSessionLogger(sessionId);
   const locale = detectLocale();
+  const devLaneChange = process.env.DEV_LANE_CHANGE === "1";
+  const initialDrillId: DrillId | undefined = devLaneChange ? "lane-change" : undefined;
+  const initialVehicle: VehicleState | undefined = devLaneChange
+    ? {
+        speed: 1,
+        gear: "1",
+        engine: "Running",
+        turnSignal: "Off",
+        steerIntent: "Straight"
+      }
+    : undefined;
 
   render(
-    <App config={config} clock={systemClock} logger={logger} sessionId={sessionId} locale={locale} />
+    <App
+      config={config}
+      clock={systemClock}
+      logger={logger}
+      sessionId={sessionId}
+      locale={locale}
+      initialDrillId={initialDrillId}
+      initialVehicle={initialVehicle}
+    />
   );
 };
 

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "tsx src/index.tsx",
+    "dev-lane-change": "DEV_LANE_CHANGE=1 tsx src/index.tsx",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "lint": "tsc -p tsconfig.json",

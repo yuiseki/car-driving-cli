@@ -101,7 +101,7 @@ export const createLaneChangeMachine = (input: LaneChangeInput) =>
     }
   }).createMachine({
     id: "lane-change",
-    initial: "LC_NEED_RM",
+    initial: "LC_NEED_SIGNAL",
     context: {
       direction: null,
       lastRmAt: null,
@@ -115,7 +115,7 @@ export const createLaneChangeMachine = (input: LaneChangeInput) =>
     },
     on: {
       RESET: {
-        target: ".LC_NEED_RM",
+        target: ".LC_NEED_SIGNAL",
         actions: assign({
           vehicle: ({ event, context }) => (event.type === "RESET" ? event.vehicle ?? context.vehicle : context.vehicle)
         })
@@ -132,21 +132,21 @@ export const createLaneChangeMachine = (input: LaneChangeInput) =>
       "*": { actions: "applyVehicle" }
     },
     states: {
-      LC_NEED_RM: {
+      LC_NEED_SIGNAL: {
         on: {
-          CHECK_RM: { target: "LC_NEED_SIGNAL", actions: "markRm" },
+          SIGNAL: {
+            target: "LC_NEED_RM",
+            actions: ["setDirection", "markSignal"]
+          },
           STEER_START: {
             target: "LC_FAIL",
             actions: { type: "setViolation", params: { violation: "NO_SIGNAL" } }
           }
         }
       },
-      LC_NEED_SIGNAL: {
+      LC_NEED_RM: {
         on: {
-          SIGNAL: {
-            target: "LC_NEED_DM",
-            actions: ["setDirection", "markSignal"]
-          },
+          CHECK_RM: { target: "LC_NEED_DM", actions: "markRm" },
           STEER_START: {
             target: "LC_FAIL",
             actions: { type: "setViolation", params: { violation: "NO_SIGNAL" } }
@@ -188,7 +188,7 @@ export const createLaneChangeMachine = (input: LaneChangeInput) =>
               actions: { type: "setViolation", params: { violation: "WRONG_SIGNAL" } }
             },
             {
-              target: "LC_NEED_RM",
+              target: "LC_NEED_SIGNAL",
               guard: "isStale",
               actions: { type: "setViolation", params: { violation: "STALE_CHECKS" } }
             },
@@ -210,7 +210,7 @@ export const createLaneChangeMachine = (input: LaneChangeInput) =>
       },
       LC_DONE_WAIT_SIGNAL_OFF: {
         on: {
-          SIGNAL_OFF: { target: "LC_NEED_RM", actions: "clearSignal" },
+          SIGNAL_OFF: { target: "LC_NEED_SIGNAL", actions: "clearSignal" },
           TICK: [
             {
               target: "LC_DONE_WAIT_SIGNAL_OFF",

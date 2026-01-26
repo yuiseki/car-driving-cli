@@ -25,12 +25,12 @@ describe("lane-change machine", () => {
     const { clock, machine } = createMachine();
     const actor = createActor(machine).start();
 
-    expect(actor.getSnapshot().value).toBe("LC_NEED_RM");
-
-    actor.send({ type: "CHECK_RM" });
     expect(actor.getSnapshot().value).toBe("LC_NEED_SIGNAL");
 
     actor.send({ type: "SIGNAL", direction: "Left" });
+    expect(actor.getSnapshot().value).toBe("LC_NEED_RM");
+
+    actor.send({ type: "CHECK_RM" });
     expect(actor.getSnapshot().value).toBe("LC_NEED_DM");
 
     actor.send({ type: "CHECK_DM", direction: "Left" });
@@ -47,7 +47,7 @@ describe("lane-change machine", () => {
     expect(actor.getSnapshot().value).toBe("LC_DONE_WAIT_SIGNAL_OFF");
 
     actor.send({ type: "SIGNAL_OFF" });
-    expect(actor.getSnapshot().value).toBe("LC_NEED_RM");
+    expect(actor.getSnapshot().value).toBe("LC_NEED_SIGNAL");
   });
 
   it("completes with human-like delays using defaultConfig timings", () => {
@@ -65,9 +65,9 @@ describe("lane-change machine", () => {
     });
     const actor = createActor(machine).start();
 
-    actor.send({ type: "CHECK_RM" });
-    clock.advanceBy(1500);
     actor.send({ type: "SIGNAL", direction: "Right" });
+    clock.advanceBy(1500);
+    actor.send({ type: "CHECK_RM" });
     clock.advanceBy(1500);
     actor.send({ type: "CHECK_DM", direction: "Right" });
     clock.advanceBy(1500);
@@ -77,7 +77,7 @@ describe("lane-change machine", () => {
     actor.send({ type: "STEER_END" });
     actor.send({ type: "SIGNAL_OFF" });
 
-    expect(actor.getSnapshot().value).toBe("LC_NEED_RM");
+    expect(actor.getSnapshot().value).toBe("LC_NEED_SIGNAL");
     expect(actor.getSnapshot().context.lastViolation).not.toBe("STALE_CHECKS");
   });
 
@@ -85,7 +85,6 @@ describe("lane-change machine", () => {
     const { machine } = createMachine();
     const actor = createActor(machine).start();
 
-    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "STEER_START", direction: "Left" });
 
     const snapshot = actor.getSnapshot();
@@ -97,8 +96,8 @@ describe("lane-change machine", () => {
     const { machine } = createMachine();
     const actor = createActor(machine).start();
 
-    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "SIGNAL", direction: "Left" });
+    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "CHECK_DM", direction: "Left" });
     actor.send({ type: "STEER_START", direction: "Left" });
 
@@ -111,15 +110,15 @@ describe("lane-change machine", () => {
     const { clock, machine } = createMachine();
     const actor = createActor(machine).start();
 
+    actor.send({ type: "SIGNAL", direction: "Left" });
     actor.send({ type: "CHECK_RM" });
     clock.advanceBy(2500);
-    actor.send({ type: "SIGNAL", direction: "Left" });
     actor.send({ type: "CHECK_DM", direction: "Left" });
     actor.send({ type: "CHECK_SH", direction: "Left" });
     actor.send({ type: "STEER_START", direction: "Left" });
 
     const snapshot = actor.getSnapshot();
-    expect(snapshot.value).toBe("LC_NEED_RM");
+    expect(snapshot.value).toBe("LC_NEED_SIGNAL");
     expect(snapshot.context.lastViolation).toBe("STALE_CHECKS");
   });
 
@@ -127,15 +126,15 @@ describe("lane-change machine", () => {
     const { clock, machine } = createMachine();
     const actor = createActor(machine).start();
 
-    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "SIGNAL", direction: "Left" });
+    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "CHECK_DM", direction: "Left" });
     actor.send({ type: "CHECK_SH", direction: "Left" });
     clock.advanceBy(1500);
     actor.send({ type: "STEER_START", direction: "Left" });
 
     const snapshot = actor.getSnapshot();
-    expect(snapshot.value).toBe("LC_NEED_RM");
+    expect(snapshot.value).toBe("LC_NEED_SIGNAL");
     expect(snapshot.context.lastViolation).toBe("STALE_CHECKS");
   });
 
@@ -143,8 +142,8 @@ describe("lane-change machine", () => {
     const { machine } = createMachine();
     const actor = createActor(machine).start();
 
-    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "SIGNAL", direction: "Left" });
+    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "CHECK_DM", direction: "Left" });
     actor.send({ type: "CHECK_SH", direction: "Left" });
     actor.send({ type: "STEER_START", direction: "Left" });
@@ -158,8 +157,8 @@ describe("lane-change machine", () => {
     const { clock, machine } = createMachine();
     const actor = createActor(machine).start();
 
-    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "SIGNAL", direction: "Left" });
+    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "CHECK_DM", direction: "Left" });
     actor.send({ type: "CHECK_SH", direction: "Left" });
     clock.advanceBy(500);
@@ -178,7 +177,6 @@ describe("lane-change machine", () => {
     const { clock, machine } = createMachine();
     const actor = createActor(machine).start();
 
-    actor.send({ type: "CHECK_RM" });
     actor.send({ type: "SIGNAL", direction: "Left" });
     clock.advanceBy(9000);
     actor.send({ type: "TICK" });

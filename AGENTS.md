@@ -32,6 +32,7 @@ These are mandatory for task completion.
 - XState v5 tests: actor-based (`createActor` + `getSnapshot()`)
 - Time-based tests: use Vitest fake timers or manual clock (`createManualClock`)
 - Ink UI tests: `ink-testing-library` (render + stdin.write + stdout.lastFrame)
+- テストは **すべての場合について網羅的に** 書くこと。
 
 ## Working Notes
 - `signal-stop` is **赤信号停止** (not 一時停止). UI labels should show: 発進 / 進路変更 / 赤信号停止.
