@@ -18,6 +18,7 @@ These are mandatory for task completion.
 
 ## Commit Policy
 - You may commit without user confirmation only when both `npm run lint` and `npm run test` pass.
+- For UI changes, user feedback is required before committing.
 
 ## Project Structure
 - `src/domain/` XState machines and domain logic
