@@ -136,7 +136,7 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
             </button>
           </div>
           <p style={{ marginTop: "0.5rem" }}>
-            キー操作は TUI と同じです。開始後に「次の期待操作」を読み上げます（音声ONのみ）。
+            キー操作はプリフィックス方式です（例: g 1, s l, x f）。開始後に「次の期待操作」を読み上げます（音声ONのみ）。
           </p>
         </section>
       ) : null}
@@ -165,7 +165,7 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
       </section>
 
       <section style={{ marginTop: "1rem" }}>
-        <h2 style={{ marginBottom: "0.3rem" }}>キー (TUIと同じ)</h2>
+        <h2 style={{ marginBottom: "0.3rem" }}>キー操作</h2>
         <div>{t("steerKeys")}</div>
         <div>{t("steerKeysHelp")}</div>
         <div>{t("brakeKeys")}</div>
