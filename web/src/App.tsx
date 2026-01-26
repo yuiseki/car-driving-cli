@@ -194,19 +194,19 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
         <h2 style={{ marginBottom: "0.3rem" }}>キー操作</h2>
         <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
           {[
-            [t("steerKeys"), t("steerKeysHelp")],
-            [t("brakeKeys"), t("brakeKeysHelp")],
-            [t("gearKeys"), t("gearKeysHelp")],
-            [t("mirrorKeys"), t("mirrorKeysHelp")],
-            [t("shoulderKeys"), t("shoulderKeysHelp")],
-            [t("signalKeys"), t("signalKeysHelp")],
-            [t("engineKeys"), t("engineKeysHelp")],
-            [t("moveOffKeys1"), ""],
-            [t("moveOffKeys2"), ""],
-            [t("moveOffKeys3"), ""],
-            [t("moveOffKeys4"), ""]
-          ].map(([main, help], idx) => (
-            <li key={idx} style={{ marginBottom: "0.35rem" }}>
+            [t("steerKeys"), t("steerKeysHelp"), false],
+            [t("brakeKeys"), t("brakeKeysHelp"), false],
+            [t("gearKeys"), t("gearKeysHelp"), false],
+            [t("mirrorKeys"), t("mirrorKeysHelp"), false],
+            [t("shoulderKeys"), t("shoulderKeysHelp"), false],
+            [t("signalKeys"), t("signalKeysHelp"), false],
+            [t("engineKeys"), t("engineKeysHelp"), false],
+            [t("moveOffKeys1"), "", false],
+            [t("moveOffKeys2"), "", true],
+            [t("moveOffKeys3"), "", true],
+            [t("moveOffKeys4"), "", true]
+          ].map(([main, help, indent], idx) => (
+            <li key={idx} style={{ marginBottom: "0.35rem", marginLeft: indent ? "1.5rem" : 0 }}>
               <div>
                 <strong>{main}</strong>
               </div>
