@@ -78,6 +78,7 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
           "SIGNAL_OFF"
         ].includes(event.type),
       isInputEvent: ({ event }) => isInputEvent(event),
+      isSignalOn: ({ context }) => context.vehicle.turnSignal !== "Off",
       confirmFresh: ({ context }) => {
         const now = input.clock.now();
         return (
@@ -321,12 +322,15 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
       },
       ST_GOING_STRAIGHT: {
         on: {
-          ACCEL_TOGGLE: { target: "ST_DONE_WAIT_SIGNAL_OFF" }
+          ACCEL_TOGGLE: [
+            { target: "ST_DONE_WAIT_SIGNAL_OFF", guard: "isSignalOn" },
+            { target: "ST_GOING_STRAIGHT" }
+          ]
         }
       },
       ST_DONE_WAIT_SIGNAL_OFF: {
         on: {
-          SIGNAL_OFF: { target: "ST_SUCCESS", actions: "applyVehicle" },
+          SIGNAL_OFF: { target: "ST_GOING_STRAIGHT", actions: "applyVehicle" },
           TICK: [
             {
               target: "ST_DONE_WAIT_SIGNAL_OFF",
@@ -338,9 +342,6 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
             }
           ]
         }
-      },
-      ST_SUCCESS: {
-        type: "final"
       },
       ST_FAIL: {
         on: {

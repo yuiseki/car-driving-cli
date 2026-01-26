@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Text, useApp, useInput, useStdout } from "ink";
+import stringWidth from "string-width";
 import { useMachine } from "@xstate/react";
 import type { AppConfig } from "../config/schema.js";
 import type { Clock } from "../domain/clock.js";
@@ -63,8 +64,6 @@ const formatStateValue = (
       return t("stateDoneWaitSignalOff");
     case "ST_GOING_STRAIGHT":
       return t("stateGoingStraight");
-    case "ST_SUCCESS":
-      return t("stateSuccess");
     case "ST_FAIL":
       return t("stateFail");
     default:
@@ -230,11 +229,14 @@ export const App: React.FC<AppProps> = ({ config, clock, logger, sessionId, loca
 
   const showHints = showHelp || pendingPrefix === null || (dimensions.rows ?? 0) >= 28;
 
+  const layoutWidth = Math.min(dimensions.columns ?? 100, 100);
+  const contentWidth = Math.max(layoutWidth - 2, 1);
+
   return (
     <Box
       flexDirection="column"
       padding={1}
-      width={Math.min(dimensions.columns ?? 100, 100)}
+      width={layoutWidth}
       height={dimensions.rows ?? undefined}
     >
       <Text>{t("appTitle", { drillId, shortcuts: t("shortcuts") })}</Text>
@@ -279,6 +281,7 @@ export const App: React.FC<AppProps> = ({ config, clock, logger, sessionId, loca
           </Text>
         </Box>
       </Box>
+      <Box flexDirection="column" flexGrow={1} />
       {showHints ? (
         <Box marginTop={1} flexDirection="column">
           <Text>
@@ -315,6 +318,24 @@ export const App: React.FC<AppProps> = ({ config, clock, logger, sessionId, loca
           ) : null}
         </Box>
       ) : null}
+      <Box marginTop={1}>
+        <Text inverse>
+          {buildStatusLine({
+            width: contentWidth,
+            drillId,
+            stateLabel: formatStateValue(activeState.value, t),
+            expected: formatExpected(
+              activeState.value,
+              t,
+              lastInputType,
+              activeState.context.vehicle,
+              activeState.context.lastViolation
+            ),
+            pendingPrefix,
+            lastInput
+          })}
+        </Text>
+      </Box>
     </Box>
   );
 };
@@ -390,6 +411,51 @@ const formatExpected = (
     return `${expected.label} (${expected.hint})`;
   }
   return expected.label;
+};
+
+const buildStatusLine = ({
+  width,
+  drillId,
+  stateLabel,
+  expected,
+  pendingPrefix,
+  lastInput
+}: {
+  width: number;
+  drillId: DrillId;
+  stateLabel: string;
+  expected: string;
+  pendingPrefix: string | null;
+  lastInput: string;
+}) => {
+  const left = ` ${drillId} | ${stateLabel} `;
+  const middle = expected ? ` ${expected} ` : " - ";
+  const right = pendingPrefix ? ` prefix:${pendingPrefix} ` : ` last:${lastInput || "-"} `;
+
+  const leftWidth = stringWidth(left);
+  const rightWidth = stringWidth(right);
+  const available = Math.max(width - leftWidth - rightWidth, 0);
+  const trimmedMiddle = truncateToWidth(middle, available);
+  const line = left + trimmedMiddle + right;
+
+  return truncateToWidth(line, width);
+};
+
+const truncateToWidth = (value: string, maxWidth: number) => {
+  if (maxWidth <= 0) return "";
+  if (stringWidth(value) <= maxWidth) return value;
+
+  let result = "";
+  let width = 0;
+  for (const char of value) {
+    const charWidth = stringWidth(char);
+    if (width + charWidth >= maxWidth) {
+      return result + "…";
+    }
+    result += char;
+    width += charWidth;
+  }
+  return result;
 };
 
 const formatResultMessage = (

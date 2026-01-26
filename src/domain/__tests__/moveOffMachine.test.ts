@@ -63,7 +63,7 @@ describe("move-off machine", () => {
     expect(actor.getSnapshot().value).toBe("ST_DONE_WAIT_SIGNAL_OFF");
 
     actor.send({ type: "SIGNAL_OFF" });
-    expect(actor.getSnapshot().value).toBe("ST_SUCCESS");
+    expect(actor.getSnapshot().value).toBe("ST_GOING_STRAIGHT");
   });
 
   it("fails when moving off without signal", () => {
@@ -212,6 +212,6 @@ describe("move-off machine", () => {
     expect(snapshot.context.lastViolation).toBe("SIGNAL_OFF_LATE");
 
     actor.send({ type: "SIGNAL_OFF" });
-    expect(actor.getSnapshot().value).toBe("ST_SUCCESS");
+    expect(actor.getSnapshot().value).toBe("ST_GOING_STRAIGHT");
   });
 });
