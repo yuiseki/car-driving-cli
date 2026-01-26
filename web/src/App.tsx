@@ -214,7 +214,6 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
             </li>
           ))}
         </ul>
-        <p style={{ marginTop: "0.5rem" }}>※「音声: ON」を押した後、キー入力すると次の期待操作を読み上げます。</p>
       </section>
 
       <footer style={{ marginTop: "1rem", padding: "0.5rem", border: "1px solid #ccc" }}>
