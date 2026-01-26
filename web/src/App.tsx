@@ -40,6 +40,7 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
   const [state, send] = useMachine(machine);
 
   const [speechEnabled, setSpeechEnabled] = useState(false);
+  const [introPending, setIntroPending] = useState(true);
   const speech = useMemo(
     () =>
       createSpeechController({
@@ -95,9 +96,12 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
         });
       }
     });
-    adapter.start();
-    return () => adapter.stop();
-  }, [clock, config, logger, send, sessionId, state.context.vehicle, state.value, t]);
+    if (!introPending) {
+      adapter.start();
+      return () => adapter.stop();
+    }
+    return () => {};
+  }, [clock, config, introPending, logger, send, sessionId, state.context.vehicle, state.value, t]);
 
   return (
     <div style={{ fontFamily: "sans-serif", padding: "1rem", lineHeight: 1.6 }}>
@@ -108,6 +112,34 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
           {speechEnabled ? "音声: ON" : "音声: OFF"}
         </button>
       </header>
+
+      {introPending ? (
+        <section style={{ marginTop: "1rem", border: "1px solid #ccc", padding: "1rem", borderRadius: "8px" }}>
+          <h2>最初にお選びください</h2>
+          <p>ブラウザの仕様上、音声を再生するにはユーザー操作が必要です。</p>
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+            <button
+              onClick={() => {
+                setSpeechEnabled(true);
+                setIntroPending(false);
+              }}
+            >
+              音声ONで開始
+            </button>
+            <button
+              onClick={() => {
+                setSpeechEnabled(false);
+                setIntroPending(false);
+              }}
+            >
+              スキップ（音声OFFのまま）
+            </button>
+          </div>
+          <p style={{ marginTop: "0.5rem" }}>
+            キー操作は TUI と同じです。開始後に「次の期待操作」を読み上げます（音声ONのみ）。
+          </p>
+        </section>
+      ) : null}
 
       <section style={{ marginTop: "1rem", display: "flex", gap: "2rem", flexWrap: "wrap" }}>
         <div>
