@@ -1,0 +1,33 @@
+{
+  "name": "car-driving-cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "car-driving-cli": "dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.tsx",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "lint": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@xstate/react": "^5.0.0",
+    "env-paths": "^3.0.0",
+    "ink": "^5.0.0",
+    "react": "^18.2.0",
+    "xstate": "^5.11.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "@types/react": "^18.2.64",
+    "ink-testing-library": "^4.0.0",
+    "tsx": "^4.7.2",
+    "typescript": "^5.4.5",
+    "vitest": "^2.1.5"
+  }
+}
