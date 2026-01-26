@@ -192,24 +192,28 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
 
       <section style={{ marginTop: "1rem" }}>
         <h2 style={{ marginBottom: "0.3rem" }}>キー操作</h2>
-        <div>{t("steerKeys")}</div>
-        <div>{t("steerKeysHelp")}</div>
-        <div>{t("brakeKeys")}</div>
-        <div>{t("brakeKeysHelp")}</div>
-        <div>{t("gearKeys")}</div>
-        <div>{t("gearKeysHelp")}</div>
-        <div>{t("mirrorKeys")}</div>
-        <div>{t("mirrorKeysHelp")}</div>
-        <div>{t("shoulderKeys")}</div>
-        <div>{t("shoulderKeysHelp")}</div>
-        <div>{t("signalKeys")}</div>
-        <div>{t("signalKeysHelp")}</div>
-        <div>{t("engineKeys")}</div>
-        <div>{t("engineKeysHelp")}</div>
-        <div>{t("moveOffKeys1")}</div>
-        <div>{t("moveOffKeys2")}</div>
-        <div>{t("moveOffKeys3")}</div>
-        <div>{t("moveOffKeys4")}</div>
+        <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
+          {[
+            [t("steerKeys"), t("steerKeysHelp")],
+            [t("brakeKeys"), t("brakeKeysHelp")],
+            [t("gearKeys"), t("gearKeysHelp")],
+            [t("mirrorKeys"), t("mirrorKeysHelp")],
+            [t("shoulderKeys"), t("shoulderKeysHelp")],
+            [t("signalKeys"), t("signalKeysHelp")],
+            [t("engineKeys"), t("engineKeysHelp")],
+            [t("moveOffKeys1"), ""],
+            [t("moveOffKeys2"), ""],
+            [t("moveOffKeys3"), ""],
+            [t("moveOffKeys4"), ""]
+          ].map(([main, help], idx) => (
+            <li key={idx} style={{ marginBottom: "0.35rem" }}>
+              <div>
+                <strong>{main}</strong>
+              </div>
+              {help ? <div style={{ marginLeft: "1.5rem", color: "#444" }}>{help}</div> : null}
+            </li>
+          ))}
+        </ul>
         <p style={{ marginTop: "0.5rem" }}>※「音声: ON」を押した後、キー入力すると次の期待操作を読み上げます。</p>
       </section>
 
