@@ -1,0 +1,244 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { useMachine } from "@xstate/react";
+import { createMoveOffMachine } from "@src/domain/moveOffMachine.js";
+import type { Clock } from "@src/domain/clock.js";
+import type { AppConfig } from "@src/config/schema.js";
+import { makeT } from "@src/i18n/i18n.js";
+import { getExpectedAction } from "@src/ui/expectedAction.js";
+import { detectLocale as detectWebLocale, toggleLocale, type WebLocale } from "./webLocale.js";
+import { createWebKeyAdapter } from "./input/webKeyAdapter.js";
+import { createSpeechController } from "./speech/speech.js";
+import type { SessionLogger } from "@src/logging/logger.js";
+import { formatResultMessage } from "@src/ui/resultFormatter.js";
+import type { VehicleState } from "@src/domain/types.js";
+
+type Props = {
+  config: AppConfig;
+  clock: Clock;
+  locale: WebLocale;
+  logger: SessionLogger;
+  sessionId: string;
+};
+
+export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, logger, sessionId }) => {
+  const [locale, setLocale] = useState<WebLocale>(initialLocale ?? detectWebLocale());
+  const t = useMemo(() => makeT(locale), [locale]);
+
+  const machine = useMemo(
+    () =>
+      createMoveOffMachine({
+        clock,
+        timing: {
+          W_confirm: config.timing.W_confirm,
+          W_signal_pre: config.timing.W_signal_pre,
+          W_signal_off_after_move: config.timing.W_signal_off_after_move
+        }
+      }),
+    [clock, config]
+  );
+
+  const [state, send] = useMachine(machine);
+
+  const [speechEnabled, setSpeechEnabled] = useState(false);
+  const speech = useMemo(
+    () =>
+      createSpeechController({
+        getNow: () => clock.now(),
+        cooldownMs: 1200
+      }),
+    [clock]
+  );
+
+  useEffect(() => {
+    speech.setEnabled(speechEnabled);
+  }, [speech, speechEnabled]);
+
+  const [lastInput, setLastInput] = useState<string>("");
+  const [lastResult, setLastResult] = useState<string>("");
+  const [lastInputType, setLastInputType] = useState<string>("");
+  const expected = getExpectedAction(state.value, t, lastInputType, state.context.vehicle, state.context.lastViolation);
+  const drillLabel = t("drillMoveOff");
+  const expectedText = expected ? `${expected.label}${expected.hint ? ` (${expected.hint})` : ""}` : "-";
+
+  useEffect(() => {
+    if (lastInputType === "MOVE_OFF" && state.value === "ST_GOING_STRAIGHT") {
+      setLastResult(t("resultMoving"));
+    } else if (state.context.lastViolation === "STALE_CHECKS") {
+      setLastResult(t("resultStaleChecks"));
+    }
+  }, [lastInputType, state.context.lastViolation, state.value, t]);
+
+  useEffect(() => {
+    if (!expected?.label) return;
+    speech.speak(expected.label, locale === "ja" ? "ja-JP" : "en-US", "expected");
+  }, [expected?.label, locale, speech]);
+
+  useEffect(() => {
+    const adapter = createWebKeyAdapter({
+      config,
+      clock,
+      onEvent: (event, raw) => {
+        setLastInput(raw);
+        setLastInputType(event.type);
+        setLastResult(formatResultMessage(event, t));
+        send(event);
+        void logger.logEvent({
+          timestamp: new Date(clock.now()).toISOString(),
+          sessionId,
+          drillId: "move-off",
+          inputRaw: raw,
+          event: event.type,
+          accepted: true,
+          stateBefore: String(state.value),
+          stateAfter: String(state.value),
+          vehicleSnapshot: state.context.vehicle
+        });
+      }
+    });
+    adapter.start();
+    return () => adapter.stop();
+  }, [clock, config, logger, send, sessionId, state.context.vehicle, state.value, t]);
+
+  return (
+    <div style={{ fontFamily: "sans-serif", padding: "1rem", lineHeight: 1.6 }}>
+      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
+        <h1 style={{ margin: 0 }}>MT手順トレーナー Web</h1>
+        <button onClick={() => setLocale(toggleLocale(locale))}>lang: {locale}</button>
+        <button onClick={() => setSpeechEnabled((v) => !v)}>
+          {speechEnabled ? "音声: ON" : "音声: OFF"}
+        </button>
+      </header>
+
+      <section style={{ marginTop: "1rem", display: "flex", gap: "2rem", flexWrap: "wrap" }}>
+        <div>
+          <h2 style={{ marginBottom: "0.3rem" }}>{t("state")}</h2>
+          <div>
+            {t("state")} {formatStateValue(state.value, t)}
+          </div>
+          <div>
+            {t("lastInput")} {lastInput || "-"}
+          </div>
+          <div>
+            {t("lastResult")} {lastResult || "-"}
+          </div>
+          <div>
+            {t("expected")} {expectedText}
+          </div>
+          {state.context.lastViolation ? <div>violation: {state.context.lastViolation}</div> : null}
+        </div>
+        <div>
+          <h2 style={{ marginBottom: "0.3rem" }}>{t("vehicle")}</h2>
+          <VehicleView vehicle={state.context.vehicle} />
+        </div>
+      </section>
+
+      <section style={{ marginTop: "1rem" }}>
+        <h2 style={{ marginBottom: "0.3rem" }}>キー (TUIと同じ)</h2>
+        <div>{t("steerKeys")}</div>
+        <div>{t("steerKeysHelp")}</div>
+        <div>{t("brakeKeys")}</div>
+        <div>{t("brakeKeysHelp")}</div>
+        <div>{t("gearKeys")}</div>
+        <div>{t("gearKeysHelp")}</div>
+        <div>{t("mirrorKeys")}</div>
+        <div>{t("mirrorKeysHelp")}</div>
+        <div>{t("shoulderKeys")}</div>
+        <div>{t("shoulderKeysHelp")}</div>
+        <div>{t("signalKeys")}</div>
+        <div>{t("signalKeysHelp")}</div>
+        <div>{t("engineKeys")}</div>
+        <div>{t("engineKeysHelp")}</div>
+        <div>{t("moveOffKeys1")}</div>
+        <div>{t("moveOffKeys2")}</div>
+        <div>{t("moveOffKeys3")}</div>
+        <div>{t("moveOffKeys4")}</div>
+        <p style={{ marginTop: "0.5rem" }}>※「音声: ON」を押した後、キー入力すると次の期待操作を読み上げます。</p>
+      </section>
+
+      <footer style={{ marginTop: "1rem", padding: "0.5rem", border: "1px solid #ccc" }}>
+        {drillLabel} | {formatStateValue(state.value, t)} | next: {expectedText} | last: {lastInput || "-"}
+      </footer>
+    </div>
+  );
+};
+
+const formatSignal = (signal: VehicleState["turnSignal"]) => {
+  switch (signal) {
+    case "Left":
+      return "左";
+    case "Right":
+      return "右";
+    case "Hazard":
+      return "ハザード";
+    default:
+      return "オフ";
+  }
+};
+
+const formatSteer = (steer: VehicleState["steerIntent"]) => {
+  switch (steer) {
+    case "Left":
+      return "左";
+    case "Right":
+      return "右";
+    default:
+      return "まっすぐ";
+  }
+};
+
+const VehicleView: React.FC<{ vehicle: VehicleState }> = ({ vehicle }) => (
+  <div>
+    <div>速度: {vehicle.speed}</div>
+    <div>ギア: {vehicle.gear}</div>
+    <div>エンジン: {vehicle.engine === "Running" ? "作動中" : "停止"}</div>
+    <div>合図: {formatSignal(vehicle.turnSignal)}</div>
+    <div>ハンドル: {formatSteer(vehicle.steerIntent)}</div>
+  </div>
+);
+
+const formatStateValue = (
+  value: unknown,
+  t: (key: Parameters<ReturnType<typeof makeT>>[0], vars?: Record<string, string>) => string
+) => {
+  if (typeof value !== "string") return JSON.stringify(value);
+  switch (value) {
+    case "ST_IDLE":
+      return t("stateIdle");
+    case "ST_DOOR_CLOSED":
+      return t("stateDoorClosed");
+    case "ST_SEAT_ADJUSTED":
+      return t("stateSeatAdjusted");
+    case "ST_RM_ADJUSTED":
+      return t("stateRmAdjusted");
+    case "ST_BELT_ON":
+      return t("stateBeltOn");
+    case "ST_PEDALS_DEPRESSED":
+      return t("statePedalsDepressed");
+    case "ST_GEAR_NEUTRAL":
+      return t("stateGearNeutral");
+    case "ST_ENGINE_RUNNING":
+      return t("stateEngineRunning");
+    case "ST_DM_ADJUSTED":
+      return t("stateDmAdjusted");
+    case "ST_GEAR_1":
+      return t("stateGear1");
+    case "ST_PB_DOWN":
+      return t("statePbDown");
+    case "ST_CHECK_RM":
+      return t("stateCheckRm");
+    case "ST_SIGNAL_RIGHT":
+      return t("stateSignalRight");
+    case "ST_CHECK_DM_R":
+      return t("stateCheckDmRight");
+    case "ST_CLEAR_TO_MOVE":
+      return t("stateClearToMove");
+    case "ST_DONE_WAIT_SIGNAL_OFF":
+      return t("stateDoneWaitSignalOff");
+    case "ST_GOING_STRAIGHT":
+      return t("stateGoingStraight");
+    case "ST_FAIL":
+      return t("stateFail");
+    default:
+      return value;
+  }
+};

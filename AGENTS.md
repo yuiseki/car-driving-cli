@@ -36,4 +36,4 @@ These are mandatory for task completion.
 
 ## Working Notes
 - `signal-stop` is **赤信号停止** (not 一時停止). UI labels should show: 発進 / 進路変更 / 赤信号停止.
-- After move-off reaches `ST_GOING_STRAIGHT`, app auto-transitions in 2–8s to a random drill (`lane-change` or `signal-stop`).
+- 直進中の自動遷移は現在 **無効**（手動でドリルを切替える）。

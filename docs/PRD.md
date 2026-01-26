@@ -403,6 +403,14 @@ MVPとして、以下を満たすこと。
 
 ---
 
+## 付録Z: 開発コマンド
+
+- TUI: `npm run dev`
+- Lint/Test: `npm run lint`, `npm run test`
+- Web版: `npm run dev-web`（Vite開発サーバ）、`npm run build-web`, `npm run preview-web`
+
+---
+
 ## 付録A: 初期パラメータ一覧（調整可能）
 
 - W_rm: 2.0s

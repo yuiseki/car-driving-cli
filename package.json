@@ -9,6 +9,9 @@
   "scripts": {
     "dev": "tsx src/index.tsx",
     "dev-lane-change": "DEV_LANE_CHANGE=1 tsx src/index.tsx",
+    "dev-web": "vite --config web/vite.config.ts",
+    "build-web": "vite build --config web/vite.config.ts",
+    "preview-web": "vite preview --config web/vite.config.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "lint": "tsc -p tsconfig.json",
@@ -20,15 +23,19 @@
     "env-paths": "^3.0.0",
     "ink": "^5.0.0",
     "react": "^18.2.0",
+    "react-dom": "^18.2.0",
     "xstate": "^5.11.0",
     "zod": "^3.22.4"
   },
   "devDependencies": {
     "@types/node": "^20.11.30",
     "@types/react": "^18.2.64",
+    "@vitejs/plugin-react": "^5.0.4",
     "ink-testing-library": "^4.0.0",
+    "jsdom": "^27.0.1",
     "tsx": "^4.7.2",
     "typescript": "^5.4.5",
+    "vite": "^5.1.0",
     "vitest": "^4.0.18"
   }
 }
