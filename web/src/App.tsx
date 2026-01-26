@@ -114,31 +114,57 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
       </header>
 
       {introPending ? (
-        <section style={{ marginTop: "1rem", border: "1px solid #ccc", padding: "1rem", borderRadius: "8px" }}>
-          <h2>最初にお選びください</h2>
-          <p>ブラウザの仕様上、音声を再生するにはユーザー操作が必要です。</p>
-          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-            <button
-              onClick={() => {
-                setSpeechEnabled(true);
-                setIntroPending(false);
-              }}
-            >
-              音声ONで開始
-            </button>
-            <button
-              onClick={() => {
-                setSpeechEnabled(false);
-                setIntroPending(false);
-              }}
-            >
-              スキップ（音声OFFのまま）
-            </button>
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.55)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+            padding: "1.5rem"
+          }}
+        >
+          <div
+            style={{
+              background: "#fff",
+              color: "#111",
+              borderRadius: "12px",
+              padding: "1.5rem",
+              maxWidth: "520px",
+              width: "100%",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.25)"
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="開始設定"
+          >
+            <h2 style={{ marginTop: 0 }}>最初にお選びください</h2>
+            <p>音声を再生するにはユーザー操作が必要です。どちらかを選んで開始してください。</p>
+            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+              <button
+                onClick={() => {
+                  setSpeechEnabled(true);
+                  setIntroPending(false);
+                }}
+              >
+                音声ONで開始
+              </button>
+              <button
+                onClick={() => {
+                  setSpeechEnabled(false);
+                  setIntroPending(false);
+                }}
+              >
+                スキップ（音声OFFのまま）
+              </button>
+            </div>
+            <p style={{ marginTop: "0.75rem" }}>
+              キー操作はプリフィックス方式です（例: g 1, s l, x f）。開始後に「次の期待操作」を読み上げます（音声ONのみ）。
+            </p>
           </div>
-          <p style={{ marginTop: "0.5rem" }}>
-            キー操作はプリフィックス方式です（例: g 1, s l, x f）。開始後に「次の期待操作」を読み上げます（音声ONのみ）。
-          </p>
-        </section>
+        </div>
       ) : null}
 
       <section style={{ marginTop: "1rem", display: "flex", gap: "2rem", flexWrap: "wrap" }}>
