@@ -177,9 +177,9 @@ export const App: React.FC<AppProps> = ({ config, clock, logger, sessionId, loca
         const nextDrill = pickNextDrill();
         setDrillId(nextDrill);
         if (nextDrill === "lane-change") {
-          laneSend({ type: "RESET" });
+          laneSend({ type: "RESET", vehicle: moveOffState.context.vehicle });
         } else {
-          signalSend({ type: "RESET" });
+          signalSend({ type: "RESET", vehicle: moveOffState.context.vehicle });
         }
         setLastResult(t("autoTransition", { drill: getDrillLabel(nextDrill, t) }));
       }, delayMs);
@@ -191,7 +191,15 @@ export const App: React.FC<AppProps> = ({ config, clock, logger, sessionId, loca
         autoTransitionTimeoutRef.current = null;
       }
     };
-  }, [drillId, laneSend, moveOffState.value, signalSend, t]);
+  }, [drillId, laneSend, moveOffState.context.vehicle, moveOffState.value, signalSend, t]);
+
+  useEffect(() => {
+    if (drillId !== "lane-change") return;
+    if (laneState.value !== "LC_NEED_RM") return;
+    if (lastInputType !== "SIGNAL_OFF") return;
+    setDrillId("move-off");
+    setLastResult(t("resultMoving"));
+  }, [drillId, laneState.value, lastInputType, t]);
 
   useEffect(() => {
     if (lastInputType !== "MOVE_OFF") return;

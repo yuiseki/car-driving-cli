@@ -12,7 +12,7 @@ export type SignalStopInput = {
   clock: Clock;
 };
 
-export type SignalStopEvent = InputEvent | { type: "RESET" };
+export type SignalStopEvent = InputEvent | { type: "RESET"; vehicle?: VehicleState };
 
 export const createSignalStopMachine = (_input: SignalStopInput) =>
   setup({
@@ -36,7 +36,12 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
       vehicle: initialVehicleState
     },
     on: {
-      RESET: { target: ".SG_APPROACH" }
+      RESET: {
+        target: ".SG_APPROACH",
+        actions: assign({
+          vehicle: ({ event, context }) => (event.type === "RESET" ? event.vehicle ?? context.vehicle : context.vehicle)
+        })
+      }
     },
     states: {
       SG_APPROACH: {

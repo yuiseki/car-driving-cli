@@ -4,6 +4,7 @@ import { createMoveOffMachine } from "../../domain/moveOffMachine.js";
 import { createManualClock } from "../../domain/clock.js";
 import { makeT } from "../../i18n/i18n.js";
 import { getExpectedAction } from "../expectedAction.js";
+import { createLaneChangeMachine } from "../../domain/laneChangeMachine.js";
 
 describe("getExpectedAction", () => {
   it("returns accel prompt after move-off sequence", () => {
@@ -46,5 +47,26 @@ describe("getExpectedAction", () => {
       actor.getSnapshot().context.lastViolation
     );
     expect(expected?.label).toBe("アクセルを踏む");
+  });
+
+  it("returns lane-change next action based on state", () => {
+    const clock = createManualClock(0);
+    const machine = createLaneChangeMachine({
+      clock,
+      timing: {
+        W_rm: 2.0,
+        W_dm: 2.0,
+        W_sh: 2.0,
+        W_signal_pre: 0.4,
+        W_signal_max: 3.0,
+        W_complete_off: 1.5
+      }
+    });
+    const actor = createActor(machine).start();
+    const t = makeT("ja");
+
+    const expected = getExpectedAction(actor.getSnapshot().value, t);
+    expect(expected?.label).toBe("右合図");
+    expect(expected?.hint).toBe("s l");
   });
 });

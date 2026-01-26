@@ -2,9 +2,9 @@ import type { AppConfig } from "./schema.js";
 
 export const defaultConfig: AppConfig = {
   timing: {
-    W_rm: 2.0,
-    W_dm: 1.5,
-    W_sh: 1.0,
+    W_rm: 6.0,
+    W_dm: 6.0,
+    W_sh: 6.0,
     W_signal_pre: 0.4,
     W_complete_off: 2.0,
     W_signal_max: 8.0,

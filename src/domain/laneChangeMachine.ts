@@ -28,7 +28,10 @@ export type LaneChangeInput = {
   };
 };
 
-export type LaneChangeEvent = InputEvent | { type: "RESET" } | { type: "TICK" };
+export type LaneChangeEvent =
+  | InputEvent
+  | { type: "RESET"; vehicle?: VehicleState }
+  | { type: "TICK" };
 
 const isInputEvent = (event: LaneChangeEvent): event is InputEvent =>
   event.type !== "RESET" && event.type !== "TICK";
@@ -111,7 +114,12 @@ export const createLaneChangeMachine = (input: LaneChangeInput) =>
       vehicle: initialVehicleState
     },
     on: {
-      RESET: { target: ".LC_NEED_RM" },
+      RESET: {
+        target: ".LC_NEED_RM",
+        actions: assign({
+          vehicle: ({ event, context }) => (event.type === "RESET" ? event.vehicle ?? context.vehicle : context.vehicle)
+        })
+      },
       TICK: [
         {
           actions: [

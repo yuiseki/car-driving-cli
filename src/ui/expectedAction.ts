@@ -56,6 +56,20 @@ export const getExpectedAction = (
       return { label: t("actionMoveOff"), hint: "x f" };
     case "ST_GOING_STRAIGHT":
       return { label: t("expectedAccel"), hint: "k" };
+    case "LC_NEED_RM":
+      return { label: t("actionSignalRight"), hint: "s l" };
+    case "LC_NEED_SIGNAL":
+      return { label: t("actionSignalRight"), hint: "s l" };
+    case "LC_NEED_DM":
+      return { label: t("actionCheckDmRightRear"), hint: "m l" };
+    case "LC_NEED_SHOULDER":
+      return { label: t("actionCheckShoulderRight"), hint: "v l" };
+    case "LC_CLEAR_TO_STEER":
+      return { label: t("actionSteerRight"), hint: "l" };
+    case "LC_STEERING":
+      return { label: t("actionSteerEnd"), hint: "0" };
+    case "LC_DONE_WAIT_SIGNAL_OFF":
+      return { label: t("actionSignalOff"), hint: "s o" };
     default:
       return null;
   }

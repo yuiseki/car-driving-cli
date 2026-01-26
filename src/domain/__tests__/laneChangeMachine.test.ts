@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createActor } from "xstate";
 import { createLaneChangeMachine } from "../laneChangeMachine.js";
 import { createManualClock } from "../clock.js";
+import { defaultConfig } from "../../config/defaultConfig.js";
 
 const createMachine = () => {
   const clock = createManualClock(0);
@@ -47,6 +48,37 @@ describe("lane-change machine", () => {
 
     actor.send({ type: "SIGNAL_OFF" });
     expect(actor.getSnapshot().value).toBe("LC_NEED_RM");
+  });
+
+  it("completes with human-like delays using defaultConfig timings", () => {
+    const clock = createManualClock(0);
+    const machine = createLaneChangeMachine({
+      clock,
+      timing: {
+        W_rm: defaultConfig.timing.W_rm,
+        W_dm: defaultConfig.timing.W_dm,
+        W_sh: defaultConfig.timing.W_sh,
+        W_signal_pre: defaultConfig.timing.W_signal_pre,
+        W_signal_max: defaultConfig.timing.W_signal_max,
+        W_complete_off: defaultConfig.timing.W_complete_off
+      }
+    });
+    const actor = createActor(machine).start();
+
+    actor.send({ type: "CHECK_RM" });
+    clock.advanceBy(1500);
+    actor.send({ type: "SIGNAL", direction: "Right" });
+    clock.advanceBy(1500);
+    actor.send({ type: "CHECK_DM", direction: "Right" });
+    clock.advanceBy(1500);
+    actor.send({ type: "CHECK_SH", direction: "Right" });
+    clock.advanceBy(800);
+    actor.send({ type: "STEER_START", direction: "Right" });
+    actor.send({ type: "STEER_END" });
+    actor.send({ type: "SIGNAL_OFF" });
+
+    expect(actor.getSnapshot().value).toBe("LC_NEED_RM");
+    expect(actor.getSnapshot().context.lastViolation).not.toBe("STALE_CHECKS");
   });
 
   it("fails when steering without signal", () => {
