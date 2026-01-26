@@ -192,28 +192,7 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
 
       <section style={{ marginTop: "1rem" }}>
         <h2 style={{ marginBottom: "0.3rem" }}>キー操作</h2>
-        <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
-          {[
-            [t("steerKeys"), t("steerKeysHelp"), false],
-            [t("brakeKeys"), t("brakeKeysHelp"), false],
-            [t("gearKeys"), t("gearKeysHelp"), false],
-            [t("mirrorKeys"), t("mirrorKeysHelp"), false],
-            [t("shoulderKeys"), t("shoulderKeysHelp"), false],
-            [t("signalKeys"), t("signalKeysHelp"), false],
-            [t("engineKeys"), t("engineKeysHelp"), false],
-            [t("moveOffKeys1"), "", false],
-            [t("moveOffKeys2"), "", true],
-            [t("moveOffKeys3"), "", true],
-            [t("moveOffKeys4"), "", true]
-          ].map(([main, help, indent], idx) => (
-            <li key={idx} style={{ marginBottom: "0.35rem", marginLeft: indent ? "1.5rem" : 0 }}>
-              <div>
-                <strong>{main}</strong>
-              </div>
-              {help ? <div style={{ marginLeft: "1.5rem", color: "#444" }}>{help}</div> : null}
-            </li>
-          ))}
-        </ul>
+        <KeyHints t={t} />
       </section>
 
       <footer style={{ marginTop: "1rem", padding: "0.5rem", border: "1px solid #ccc" }}>
@@ -256,6 +235,46 @@ const VehicleView: React.FC<{ vehicle: VehicleState }> = ({ vehicle }) => (
     <div>ハンドル: {formatSteer(vehicle.steerIntent)}</div>
   </div>
 );
+
+type KeyHintEntry = {
+  main: string;
+  help?: string;
+  indent?: boolean;
+};
+
+const buildKeyHintEntries = (
+  t: (key: Parameters<ReturnType<typeof makeT>>[0], vars?: Record<string, string>) => string
+): KeyHintEntry[] => [
+  { main: t("steerKeys"), help: t("steerKeysHelp") },
+  { main: t("brakeKeys"), help: t("brakeKeysHelp") },
+  { main: t("gearKeys"), help: t("gearKeysHelp") },
+  { main: t("mirrorKeys"), help: t("mirrorKeysHelp") },
+  { main: t("shoulderKeys"), help: t("shoulderKeysHelp") },
+  { main: t("signalKeys"), help: t("signalKeysHelp") },
+  { main: t("engineKeys"), help: t("engineKeysHelp") },
+  { main: t("moveOffKeys1") },
+  { main: t("moveOffKeys2"), indent: true },
+  { main: t("moveOffKeys3"), indent: true },
+  { main: t("moveOffKeys4"), indent: true }
+];
+
+export const KeyHints: React.FC<{
+  t: (key: Parameters<ReturnType<typeof makeT>>[0], vars?: Record<string, string>) => string;
+}> = ({ t }) => {
+  const entries = buildKeyHintEntries(t);
+  return (
+    <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
+      {entries.map((entry, idx) => (
+        <li key={idx} style={{ marginBottom: "0.35rem", marginLeft: entry.indent ? "1.5rem" : 0 }}>
+          <div>
+            {entry.indent ? <span>{entry.main}</span> : <strong>{entry.main}</strong>}
+          </div>
+          {entry.help ? <div style={{ marginLeft: "1.5rem", color: "#444" }}>{entry.help}</div> : null}
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 const formatStateValue = (
   value: unknown,
