@@ -27,7 +27,7 @@ export const applyVehicleInput = (state: VehicleState, event: InputEvent): Vehic
     case "BRAKE_TOGGLE":
       return { ...state, speed: state.speed === 0 ? 1 : 0 };
     case "ACCEL_TOGGLE":
-      return { ...state, speed: state.speed === 0 ? 1 : state.speed };
+      return { ...state, speed: state.speed === 0 ? 1 : state.speed === 1 ? 2 : 2 };
     case "MOVE_OFF":
       return { ...state, speed: state.speed === 0 ? 1 : state.speed };
     default:

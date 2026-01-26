@@ -22,7 +22,7 @@ describe("App", () => {
       />
     );
 
-    expect(stdout.lastFrame()).toContain("move-off");
+    expect(stdout.lastFrame()).toContain("[q:quit]");
 
     unmount();
   });
@@ -38,7 +38,7 @@ describe("App", () => {
       />
     );
 
-    expect(stdout.lastFrame()).toContain("move-off");
+    expect(stdout.lastFrame()).toContain("[q:quit]");
     unmount();
   });
 });

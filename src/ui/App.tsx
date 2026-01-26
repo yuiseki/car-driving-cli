@@ -428,7 +428,7 @@ const buildStatusLine = ({
   pendingPrefix: string | null;
   lastInput: string;
 }) => {
-  const left = ` ${drillId} | ${stateLabel} `;
+  const left = ` ${stateLabel} `;
   const middle = expected ? ` ${expected} ` : " - ";
   const right = pendingPrefix ? ` prefix:${pendingPrefix} ` : ` last:${lastInput || "-"} `;
 

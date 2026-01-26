@@ -2,7 +2,7 @@ import type { Locale } from "./locale.js";
 
 const messages = {
   en: {
-    appTitle: "{drillId} {shortcuts}",
+    appTitle: "{shortcuts}",
     shortcuts: "[q:quit]",
     state: "State:",
     stateIdle: "Idle",
@@ -116,7 +116,7 @@ const messages = {
     ignored: "ignored: {reason}"
   },
   ja: {
-    appTitle: "{drillId} {shortcuts}",
+    appTitle: "{shortcuts}",
     shortcuts: "[q:quit]",
     state: "状態:",
     stateIdle: "待機",
