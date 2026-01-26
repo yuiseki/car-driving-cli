@@ -234,12 +234,12 @@ export const App: React.FC<AppProps> = ({ config, clock, logger, sessionId, loca
     <Box
       flexDirection="column"
       padding={1}
-      width={dimensions.columns ?? undefined}
+      width={Math.min(dimensions.columns ?? 100, 100)}
       height={dimensions.rows ?? undefined}
     >
       <Text>{t("appTitle", { drillId, shortcuts: t("shortcuts") })}</Text>
       <Box marginTop={1}>
-        <Box flexDirection="column" width={40}>
+        <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={48}>
           <Text>
             {t("state")} {formatStateValue(activeState.value, t)}
           </Text>
@@ -260,7 +260,7 @@ export const App: React.FC<AppProps> = ({ config, clock, logger, sessionId, loca
             )}
           </Text>
         </Box>
-        <Box flexDirection="column" marginLeft={4}>
+        <Box flexDirection="column" marginLeft={4} minWidth={20}>
           <Text>{t("vehicle")}</Text>
           <Text>
             {t("speed")} {activeState.context.vehicle.speed}
