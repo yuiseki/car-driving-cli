@@ -5,7 +5,7 @@ import type { Clock } from "@src/domain/clock.js";
 import type { AppConfig } from "@src/config/schema.js";
 import { makeT } from "@src/i18n/i18n.js";
 import { getExpectedAction } from "@src/ui/expectedAction.js";
-import { detectLocale as detectWebLocale, toggleLocale, type WebLocale } from "./webLocale.js";
+import { detectLocale as detectWebLocale, type WebLocale } from "./webLocale.js";
 import { createWebKeyAdapter } from "./input/webKeyAdapter.js";
 import { createSpeechController } from "./speech/speech.js";
 import type { SessionLogger } from "@src/logging/logger.js";
@@ -22,7 +22,7 @@ type Props = {
 };
 
 export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, logger, sessionId }) => {
-  const [locale, setLocale] = useState<WebLocale>(initialLocale ?? detectWebLocale());
+  const locale = initialLocale ?? detectWebLocale();
   const t = useMemo(() => makeT(locale), [locale]);
 
   const machine = useMemo(
@@ -114,21 +114,6 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
         lineHeight: compact ? 1.4 : 1.6
       }}
     >
-      <header
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: "0.75rem",
-          rowGap: "0.35rem"
-        }}
-      >
-        <h1 style={{ margin: 0 }}>MT手順トレーナー Web</h1>
-        <button onClick={() => setLocale(toggleLocale(locale))}>lang: {locale}</button>
-        <button onClick={() => setSpeechEnabled((v) => !v)}>
-          {speechEnabled ? "音声: ON" : "音声: OFF"}
-        </button>
-      </header>
 
       {introPending ? (
         <div
@@ -178,7 +163,7 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
               </button>
             </div>
             <p style={{ marginTop: "0.75rem" }}>
-              キー操作はプリフィックス方式です（例: g 1, s l, x f）。開始後に「次の期待操作」を読み上げます（音声ONのみ）。
+              キー操作はプリフィックス方式です（例: g 1, . l, x f）。開始後に「次の期待操作」を読み上げます（音声ONのみ）。
             </p>
           </div>
         </div>
@@ -194,7 +179,6 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
         }}
       >
         <div>
-          <h2 style={{ marginBottom: "0.3rem" }}>{t("state")}</h2>
           <div>
             {t("state")} {formatStateValue(state.value, t)}
           </div>
@@ -210,14 +194,13 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
           {state.context.lastViolation ? <div>violation: {state.context.lastViolation}</div> : null}
         </div>
         <div>
-          <h2 style={{ marginBottom: "0.3rem" }}>{t("vehicle")}</h2>
-          <VehicleView vehicle={state.context.vehicle} />
+          <div>{t("vehicle")}</div>
+          <VehicleView vehicle={state.context.vehicle} t={t} />
         </div>
       </section>
 
       <section style={{ marginTop: "1rem" }}>
-        <h2 style={{ marginBottom: "0.3rem" }}>キー操作</h2>
-        {compact ? <div>?: キーヒント</div> : <KeyHints t={t} compact={compact} />}
+        {compact ? <div>{t("keysCompact")}</div> : <KeyHints t={t} wide={!compact && width !== null && width >= 120} />}
       </section>
 
       <footer
@@ -234,37 +217,56 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
   );
 };
 
-const formatSignal = (signal: VehicleState["turnSignal"]) => {
+const formatSignal = (
+  signal: VehicleState["turnSignal"],
+  t: (key: Parameters<ReturnType<typeof makeT>>[0], vars?: Record<string, string>) => string
+) => {
   switch (signal) {
     case "Left":
-      return "左";
+      return t("signalLeft");
     case "Right":
-      return "右";
+      return t("signalRight");
     case "Hazard":
-      return "ハザード";
+      return t("signalHazard");
     default:
-      return "オフ";
+      return t("signalOff");
   }
 };
 
-const formatSteer = (steer: VehicleState["steerIntent"]) => {
+const formatSteer = (
+  steer: VehicleState["steerIntent"],
+  t: (key: Parameters<ReturnType<typeof makeT>>[0], vars?: Record<string, string>) => string
+) => {
   switch (steer) {
     case "Left":
-      return "左";
+      return t("steerLeft");
     case "Right":
-      return "右";
+      return t("steerRight");
     default:
-      return "まっすぐ";
+      return t("steerStraight");
   }
 };
 
-const VehicleView: React.FC<{ vehicle: VehicleState }> = ({ vehicle }) => (
+const VehicleView: React.FC<{
+  vehicle: VehicleState;
+  t: (key: Parameters<ReturnType<typeof makeT>>[0], vars?: Record<string, string>) => string;
+}> = ({ vehicle, t }) => (
   <div>
-    <div>速度: {vehicle.speed}</div>
-    <div>ギア: {vehicle.gear}</div>
-    <div>エンジン: {vehicle.engine === "Running" ? "作動中" : "停止"}</div>
-    <div>合図: {formatSignal(vehicle.turnSignal)}</div>
-    <div>ハンドル: {formatSteer(vehicle.steerIntent)}</div>
+    <div>
+      {t("speed")} {vehicle.speed}
+    </div>
+    <div>
+      {t("gear")} {vehicle.gear}
+    </div>
+    <div>
+      {t("engine")} {vehicle.engine === "Running" ? t("engineRunning") : t("engineStalled")}
+    </div>
+    <div>
+      {t("signal")} {formatSignal(vehicle.turnSignal, t)}
+    </div>
+    <div>
+      {t("steer")} {formatSteer(vehicle.steerIntent, t)}
+    </div>
   </div>
 );
 
@@ -298,7 +300,58 @@ const buildKeyHintEntries = (
 export const KeyHints: React.FC<{
   t: (key: Parameters<ReturnType<typeof makeT>>[0], vars?: Record<string, string>) => string;
   compact?: boolean;
-}> = ({ t, compact }) => {
+  wide?: boolean;
+}> = ({ t, compact, wide }) => {
+  if (wide) {
+    return (
+      <div style={{ fontSize: "1rem", lineHeight: 1.6 }}>
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <div style={{ textAlign: "left" }}>
+            <strong>{t("keysGroupEyes")}</strong>
+            <div>{t("mirrorKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("mirrorKeysHelp")}</div>
+            <div>{t("shoulderKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("shoulderKeysHelp")}</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: "0.75rem" }}>
+          <div style={{ textAlign: "left", minWidth: "18rem" }}>
+            <strong>{t("keysGroupLeftHand")}</strong>
+            <div>{t("gearKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("gearKeysHelp")}</div>
+            <div>{t("parkingBrakeKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("parkingBrakeKeysHelp")}</div>
+            <div>{t("engineKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("engineKeysHelp")}</div>
+          </div>
+          <div style={{ textAlign: "left" }}>
+            <strong>{t("keysGroupRightHand")}</strong>
+            <div>{t("signalKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("signalKeysHelp")}</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "0.75rem" }}>
+          <div style={{ textAlign: "left" }}>
+            <strong>{t("keysGroupFeet")}</strong>
+            <div>{t("clutchKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("clutchKeysHelp")}</div>
+            <div>{t("brakePedalKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("brakePedalKeysHelp")}</div>
+            <div>{t("accelPedalKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("accelPedalKeysHelp")}</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "0.75rem" }}>
+          <div style={{ textAlign: "left" }}>
+            <strong>{t("keysGroupOther")}</strong>
+            <div>{t("steerKeys")}</div>
+            <div style={{ marginLeft: "1rem", color: "#444" }}>{t("steerKeysHelp")}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const entries = buildKeyHintEntries(t);
   return (
     <ul

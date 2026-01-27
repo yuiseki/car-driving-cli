@@ -16,7 +16,7 @@ describe("dev server smoke", () => {
     const res = await fetch(url);
     const text = await res.text();
     expect(res.status).toBe(200);
-    expect(text).toContain("MT手順トレーナー Web");
+    expect(text).toContain("MT手順トレーナー");
     await server.close();
   });
 });
