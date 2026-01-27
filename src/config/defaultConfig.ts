@@ -60,9 +60,9 @@ export const defaultConfig: AppConfig = {
     "x r": "RM_ADJUST",
     "x b": "BELT_ON",
     "x m": "DM_ADJUST",
-    "x k": "PARK_BRAKE_DOWN",
+    "d x": "PARK_BRAKE_DOWN",
     "x f": "MOVE_OFF",
-    "z b": "PARK_BRAKE_UP",
+    "d e": "PARK_BRAKE_UP",
     "z s": "SEAT_BACK",
     "z e": "EXIT_VEHICLE"
   }

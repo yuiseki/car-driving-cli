@@ -281,6 +281,7 @@ const buildKeyHintEntries = (
   { main: t("brakeKeys"), help: t("brakeKeysHelp") },
   { main: t("clutchKeys"), help: t("clutchKeysHelp") },
   { main: t("brakePedalKeys"), help: t("brakePedalKeysHelp") },
+  { main: t("parkingBrakeKeys"), help: t("parkingBrakeKeysHelp") },
   { main: t("gearKeys"), help: t("gearKeysHelp") },
   { main: t("mirrorKeys"), help: t("mirrorKeysHelp") },
   { main: t("shoulderKeys"), help: t("shoulderKeysHelp") },

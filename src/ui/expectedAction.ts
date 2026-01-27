@@ -53,7 +53,7 @@ export const getExpectedAction = (
     case "ST_DM_ADJUSTED":
       return { label: t("actionGearFirst"), hint: "g 1" };
     case "ST_GEAR_1":
-      return { label: t("actionParkBrakeDown"), hint: "x k" };
+      return { label: t("actionParkBrakeDown"), hint: "d x" };
     case "ST_PB_DOWN":
       return { label: t("actionCheckRmRear"), hint: "m i" };
     case "ST_CHECK_RM":
@@ -87,7 +87,7 @@ export const getExpectedAction = (
     case "ST_PARK_STOPPED":
       return { label: t("actionGearNeutral"), hint: "g n" };
     case "ST_PARK_GEAR_NEUTRAL":
-      return { label: t("actionParkBrakeUp"), hint: "z b" };
+      return { label: t("actionParkBrakeUp"), hint: "d e" };
     case "ST_PARK_BRAKE_UP":
       return { label: t("actionEngineStop"), hint: "e o" };
     case "ST_PARK_ENGINE_STOP":

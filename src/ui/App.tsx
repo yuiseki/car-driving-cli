@@ -120,6 +120,7 @@ export const App: React.FC<AppProps> = ({
   const [lastResult, setLastResult] = useState<string>("");
   const [showHelp, setShowHelp] = useState(false);
   const [pendingPrefix, setPendingPrefix] = useState<string | null>(null);
+  const [pendingParking, setPendingParking] = useState(false);
   const { stdout } = useStdout();
   const [dimensions, setDimensions] = useState(() => ({
     columns: stdout.columns,
@@ -208,6 +209,13 @@ export const App: React.FC<AppProps> = ({
   }, [drillId]);
 
   useEffect(() => {
+    if (!pendingParking) return;
+    if (drillId !== "move-off") return;
+    moveOffSend({ type: "ENTER_PARKING" });
+    setPendingParking(false);
+  }, [drillId, moveOffSend, pendingParking]);
+
+  useEffect(() => {
     if (!initialVehicle) return;
     if (initialDrillId === "lane-change") {
       laneSend({ type: "RESET", vehicle: initialVehicle });
@@ -250,7 +258,8 @@ export const App: React.FC<AppProps> = ({
     }
 
     if (input === "q") {
-      exit();
+      setPendingParking(true);
+      setDrillId("move-off");
       return;
     }
 
@@ -379,6 +388,8 @@ export const App: React.FC<AppProps> = ({
           <Text> {t("clutchKeysHelp")}</Text>
           <Text> {t("brakePedalKeys")}</Text>
           <Text> {t("brakePedalKeysHelp")}</Text>
+          <Text> {t("parkingBrakeKeys")}</Text>
+          <Text> {t("parkingBrakeKeysHelp")}</Text>
           <Text> {t("gearKeys")}</Text>
           <Text> {t("gearKeysHelp")}</Text>
           <Text> {t("mirrorKeys")}</Text>

@@ -27,6 +27,7 @@ export type MoveOffEvent =
   | InputEvent
   | { type: "RESET"; vehicle?: VehicleState }
   | { type: "SKIP_TO_GOING"; vehicle?: VehicleState }
+  | { type: "ENTER_PARKING" }
   | { type: "TICK" };
 
 const isInputEvent = (event: MoveOffEvent): event is InputEvent =>
@@ -359,6 +360,7 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
       },
       ST_GOING_STRAIGHT: {
         on: {
+          ENTER_PARKING: { target: "ST_PARK_CHECK_RM" },
           BRAKE_SET: { target: "ST_PARK_CHECK_RM", guard: "brakePressed", actions: "applyVehicle" },
           BRAKE_TOGGLE: { target: "ST_PARK_CHECK_RM", actions: "applyVehicle" },
           ACCEL_TOGGLE: [
