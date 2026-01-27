@@ -314,6 +314,7 @@ export const App: React.FC<AppProps> = ({
 
   const compact = (dimensions.columns ?? 100) < 90 || (dimensions.rows ?? 0) < 24;
   const showHints = !compact && (showHelp || pendingPrefix === null || (dimensions.rows ?? 0) >= 28);
+  const wideHints = !compact && (dimensions.columns ?? 100) >= 120;
 
   const layoutWidth = Math.min(dimensions.columns ?? 100, 100);
   const contentWidth = Math.max(layoutWidth - 2, 1);
@@ -380,26 +381,76 @@ export const App: React.FC<AppProps> = ({
               prefix: pendingPrefix ? t("prefixLabel", { prefix: pendingPrefix }) : ""
             })}
           </Text>
-          <Text> {t("steerKeys")}</Text>
-          <Text> {t("steerKeysHelp")}</Text>
-          <Text> {t("brakeKeys")}</Text>
-          <Text> {t("brakeKeysHelp")}</Text>
-          <Text> {t("clutchKeys")}</Text>
-          <Text> {t("clutchKeysHelp")}</Text>
-          <Text> {t("brakePedalKeys")}</Text>
-          <Text> {t("brakePedalKeysHelp")}</Text>
-          <Text> {t("parkingBrakeKeys")}</Text>
-          <Text> {t("parkingBrakeKeysHelp")}</Text>
-          <Text> {t("gearKeys")}</Text>
-          <Text> {t("gearKeysHelp")}</Text>
-          <Text> {t("mirrorKeys")}</Text>
-          <Text> {t("mirrorKeysHelp")}</Text>
-          <Text> {t("shoulderKeys")}</Text>
-          <Text> {t("shoulderKeysHelp")}</Text>
-          <Text> {t("signalKeys")}</Text>
-          <Text> {t("signalKeysHelp")}</Text>
-          <Text> {t("engineKeys")}</Text>
-          <Text> {t("engineKeysHelp")}</Text>
+          {wideHints ? (
+            <Box flexDirection="column" marginTop={1}>
+              <Box flexDirection="column" alignItems="center">
+                <Box flexDirection="column" alignItems="flex-start">
+                  <Text>{t("keysGroupEyes")}</Text>
+                  <Text> {t("mirrorKeys")}</Text>
+                  <Text> {t("mirrorKeysHelp")}</Text>
+                  <Text> {t("shoulderKeys")}</Text>
+                  <Text> {t("shoulderKeysHelp")}</Text>
+                </Box>
+              </Box>
+              <Box flexDirection="row" justifyContent="space-between" marginTop={1}>
+                <Box flexDirection="column" minWidth={30} alignItems="flex-start">
+                  <Text>{t("keysGroupLeftHand")}</Text>
+                  <Text> {t("gearKeys")}</Text>
+                  <Text> {t("gearKeysHelp")}</Text>
+                  <Text> {t("parkingBrakeKeys")}</Text>
+                  <Text> {t("parkingBrakeKeysHelp")}</Text>
+                  <Text> {t("engineKeys")}</Text>
+                  <Text> {t("engineKeysHelp")}</Text>
+                </Box>
+                <Box flexDirection="column" minWidth={20} alignItems="flex-end">
+                  <Box flexDirection="column" alignItems="flex-start">
+                    <Text>{t("keysGroupRightHand")}</Text>
+                    <Text> {t("signalKeys")}</Text>
+                    <Text> {t("signalKeysHelp")}</Text>
+                  </Box>
+                </Box>
+              </Box>
+              <Box flexDirection="column" alignItems="center" marginTop={1}>
+                <Box flexDirection="column" alignItems="flex-start">
+                  <Text>{t("keysGroupFeet")}</Text>
+                  <Text> {t("clutchKeys")}</Text>
+                  <Text> {t("clutchKeysHelp")}</Text>
+                  <Text> {t("brakePedalKeys")}</Text>
+                  <Text> {t("brakePedalKeysHelp")}</Text>
+                </Box>
+              </Box>
+              <Box flexDirection="column" alignItems="flex-start" marginTop={1}>
+                <Text>{t("keysGroupOther")}</Text>
+                <Text> {t("steerKeys")}</Text>
+                <Text> {t("steerKeysHelp")}</Text>
+                <Text> {t("brakeKeys")}</Text>
+                <Text> {t("brakeKeysHelp")}</Text>
+              </Box>
+            </Box>
+          ) : (
+            <>
+              <Text> {t("steerKeys")}</Text>
+              <Text> {t("steerKeysHelp")}</Text>
+              <Text> {t("brakeKeys")}</Text>
+              <Text> {t("brakeKeysHelp")}</Text>
+              <Text> {t("clutchKeys")}</Text>
+              <Text> {t("clutchKeysHelp")}</Text>
+              <Text> {t("brakePedalKeys")}</Text>
+              <Text> {t("brakePedalKeysHelp")}</Text>
+              <Text> {t("parkingBrakeKeys")}</Text>
+              <Text> {t("parkingBrakeKeysHelp")}</Text>
+              <Text> {t("gearKeys")}</Text>
+              <Text> {t("gearKeysHelp")}</Text>
+              <Text> {t("mirrorKeys")}</Text>
+              <Text> {t("mirrorKeysHelp")}</Text>
+              <Text> {t("shoulderKeys")}</Text>
+              <Text> {t("shoulderKeysHelp")}</Text>
+              <Text> {t("signalKeys")}</Text>
+              <Text> {t("signalKeysHelp")}</Text>
+              <Text> {t("engineKeys")}</Text>
+              <Text> {t("engineKeysHelp")}</Text>
+            </>
+          )}
           {pendingPrefix ? (
             <Text>
               {t("awaitingPrefix")} {pendingPrefix} → {t("nextKeys")}: {prefixHints[pendingPrefix] ?? "-"}
