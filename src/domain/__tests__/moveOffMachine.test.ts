@@ -216,4 +216,46 @@ describe("move-off machine", () => {
     actor.send({ type: "SIGNAL_OFF" });
     expect(actor.getSnapshot().value).toBe("ST_GOING_STRAIGHT");
   });
+
+  it("completes parking flow and reaches done", () => {
+    const { clock, machine } = createMachine();
+    const actor = createActor(machine).start();
+
+    runToChecks(actor);
+    actor.send({ type: "SIGNAL", direction: "Right" });
+    actor.send({ type: "CHECK_DM_R_REAR" });
+    actor.send({ type: "CHECK_SH_R" });
+    clock.advanceBy(500);
+    actor.send({ type: "MOVE_OFF" });
+    actor.send({ type: "SIGNAL_OFF" });
+
+    actor.send({ type: "ACCEL_TOGGLE" });
+    expect(actor.getSnapshot().context.vehicle.speed).toBe(2);
+
+    actor.send({ type: "BRAKE_SET", level: 1 });
+    expect(actor.getSnapshot().value).toBe("ST_PARK_CHECK_RM");
+    expect(actor.getSnapshot().context.vehicle.speed).toBe(1);
+
+    actor.send({ type: "CHECK_RM_REAR" });
+    actor.send({ type: "SIGNAL", direction: "Left" });
+    actor.send({ type: "CHECK_DM", direction: "Left" });
+    actor.send({ type: "CHECK_SH", direction: "Left" });
+    actor.send({ type: "STEER_START", direction: "Left" });
+
+    actor.send({ type: "CLUTCH_SET", level: 1 });
+    actor.send({ type: "BRAKE_SET", level: 1 });
+    expect(actor.getSnapshot().context.vehicle.speed).toBe(0);
+    expect(actor.getSnapshot().value).toBe("ST_PARK_STOPPED");
+
+    actor.send({ type: "GEAR_SET", gear: "N" });
+    actor.send({ type: "PARK_BRAKE_UP" });
+    actor.send({ type: "ENGINE_STOP" });
+    actor.send({ type: "GEAR_SET", gear: "R" });
+    actor.send({ type: "SEAT_BACK" });
+    actor.send({ type: "CHECK_REAR" });
+    actor.send({ type: "EXIT_VEHICLE" });
+    actor.send({ type: "DOOR_CLOSE" });
+
+    expect(actor.getSnapshot().value).toBe("ST_PARK_DONE");
+  });
 });

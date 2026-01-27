@@ -39,6 +39,10 @@ export type InputEvent =
   | { type: "GEAR_SET"; gear: Gear }
   | { type: "ENGINE_START" }
   | { type: "ENGINE_STOP" }
+  | { type: "PARK_BRAKE_UP" }
+  | { type: "SEAT_BACK" }
+  | { type: "CHECK_REAR" }
+  | { type: "EXIT_VEHICLE" }
   | { type: "CLUTCH_SET"; level: PedalLevel }
   | { type: "BRAKE_SET"; level: PedalLevel }
   | { type: "PAUSE" }

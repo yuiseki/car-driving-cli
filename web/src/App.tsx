@@ -289,7 +289,9 @@ const buildKeyHintEntries = (
   { main: t("moveOffKeys1") },
   { main: t("moveOffKeys2"), indent: true },
   { main: t("moveOffKeys3"), indent: true },
-  { main: t("moveOffKeys4"), indent: true }
+  { main: t("moveOffKeys4"), indent: true },
+  { main: t("parkKeys1") },
+  { main: t("parkKeys2"), indent: true }
 ];
 
 export const KeyHints: React.FC<{
@@ -359,6 +361,36 @@ const formatStateValue = (
       return t("stateDoneWaitSignalOff");
     case "ST_GOING_STRAIGHT":
       return t("stateGoingStraight");
+    case "ST_PARK_CHECK_RM":
+      return t("stateParkCheckRm");
+    case "ST_PARK_SIGNAL_LEFT":
+      return t("stateParkSignalLeft");
+    case "ST_PARK_CHECK_DM_L":
+      return t("stateParkCheckDmLeft");
+    case "ST_PARK_CHECK_SH_L":
+      return t("stateParkCheckShLeft");
+    case "ST_PARK_STEER_LEFT":
+      return t("stateParkSteerLeft");
+    case "ST_PARK_DECELERATE":
+      return t("stateParkDecelerate");
+    case "ST_PARK_STOPPED":
+      return t("stateParkStopped");
+    case "ST_PARK_GEAR_NEUTRAL":
+      return t("stateParkGearNeutral");
+    case "ST_PARK_BRAKE_UP":
+      return t("stateParkBrakeUp");
+    case "ST_PARK_ENGINE_STOP":
+      return t("stateParkEngineStop");
+    case "ST_PARK_GEAR_REVERSE":
+      return t("stateParkGearReverse");
+    case "ST_PARK_SEAT_BACK":
+      return t("stateParkSeatBack");
+    case "ST_PARK_CHECK_REAR":
+      return t("stateParkCheckRear");
+    case "ST_PARK_EXIT":
+      return t("stateParkExit");
+    case "ST_PARK_DONE":
+      return t("stateParkDone");
     case "ST_FAIL":
       return t("stateFail");
     default:

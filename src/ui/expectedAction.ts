@@ -66,6 +66,40 @@ export const getExpectedAction = (
       return { label: t("actionMoveOff"), hint: "x f" };
     case "ST_GOING_STRAIGHT":
       return { label: t("expectedAccel"), hint: "k" };
+    case "ST_PARK_CHECK_RM":
+      return { label: t("actionCheckRmRear"), hint: "m i" };
+    case "ST_PARK_SIGNAL_LEFT":
+      return { label: t("actionSignalLeft"), hint: "s h" };
+    case "ST_PARK_CHECK_DM_L":
+      return { label: t("actionCheckDmLeftRear"), hint: "m h" };
+    case "ST_PARK_CHECK_SH_L":
+      return { label: t("actionCheckShoulderLeft"), hint: "v h" };
+    case "ST_PARK_STEER_LEFT":
+      return { label: t("actionSteerLeft"), hint: "h" };
+    case "ST_PARK_DECELERATE":
+      if ((vehicle?.clutchLevel ?? 0) < 1) {
+        return { label: t("actionClutchPress"), hint: "c 1" };
+      }
+      if ((vehicle?.speed ?? 0) > 0) {
+        return { label: t("actionBrakePress"), hint: "b 1" };
+      }
+      return { label: t("actionGearNeutral"), hint: "g n" };
+    case "ST_PARK_STOPPED":
+      return { label: t("actionGearNeutral"), hint: "g n" };
+    case "ST_PARK_GEAR_NEUTRAL":
+      return { label: t("actionParkBrakeUp"), hint: "p b" };
+    case "ST_PARK_BRAKE_UP":
+      return { label: t("actionEngineStop"), hint: "e o" };
+    case "ST_PARK_ENGINE_STOP":
+      return { label: t("actionGearReverse"), hint: "g r" };
+    case "ST_PARK_GEAR_REVERSE":
+      return { label: t("actionSeatBack"), hint: "p s" };
+    case "ST_PARK_SEAT_BACK":
+      return { label: t("actionCheckRear"), hint: "p r" };
+    case "ST_PARK_CHECK_REAR":
+      return { label: t("actionExitVehicle"), hint: "p e" };
+    case "ST_PARK_EXIT":
+      return { label: t("actionDoorClose"), hint: "x d" };
     case "LC_NEED_RM":
       return { label: t("actionCheckRmRear"), hint: "m i" };
     case "LC_NEED_SIGNAL":

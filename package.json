@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "tsx src/index.tsx",
     "dev-lane-change": "DEV_LANE_CHANGE=1 tsx src/index.tsx",
+    "dev-running": "DEV_RUNNING=1 tsx src/index.tsx",
     "dev-web": "vite --config web/vite.config.ts",
     "build-web": "vite build --config web/vite.config.ts",
     "preview-web": "vite preview --config web/vite.config.ts",

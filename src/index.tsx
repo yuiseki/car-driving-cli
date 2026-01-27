@@ -19,7 +19,12 @@ const run = async () => {
   const logger = await createSessionLogger(sessionId);
   const locale = detectLocale();
   const devLaneChange = process.env.DEV_LANE_CHANGE === "1";
-  const initialDrillId: DrillId | undefined = devLaneChange ? "lane-change" : undefined;
+  const devRunning = process.env.DEV_RUNNING === "1";
+  const initialDrillId: DrillId | undefined = devLaneChange
+    ? "lane-change"
+    : devRunning
+      ? "move-off"
+      : undefined;
   const initialVehicle: VehicleState | undefined = devLaneChange
     ? {
         speed: 1,
@@ -30,7 +35,17 @@ const run = async () => {
         clutchLevel: 1,
         brakeLevel: 1
       }
-    : undefined;
+    : devRunning
+      ? {
+          speed: 1,
+          gear: "1",
+          engine: "Running",
+          turnSignal: "Off",
+          steerIntent: "Straight",
+          clutchLevel: 0,
+          brakeLevel: 0
+        }
+      : undefined;
 
   render(
     <App

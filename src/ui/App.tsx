@@ -67,6 +67,36 @@ const formatStateValue = (
       return t("stateDoneWaitSignalOff");
     case "ST_GOING_STRAIGHT":
       return t("stateGoingStraight");
+    case "ST_PARK_CHECK_RM":
+      return t("stateParkCheckRm");
+    case "ST_PARK_SIGNAL_LEFT":
+      return t("stateParkSignalLeft");
+    case "ST_PARK_CHECK_DM_L":
+      return t("stateParkCheckDmLeft");
+    case "ST_PARK_CHECK_SH_L":
+      return t("stateParkCheckShLeft");
+    case "ST_PARK_STEER_LEFT":
+      return t("stateParkSteerLeft");
+    case "ST_PARK_DECELERATE":
+      return t("stateParkDecelerate");
+    case "ST_PARK_STOPPED":
+      return t("stateParkStopped");
+    case "ST_PARK_GEAR_NEUTRAL":
+      return t("stateParkGearNeutral");
+    case "ST_PARK_BRAKE_UP":
+      return t("stateParkBrakeUp");
+    case "ST_PARK_ENGINE_STOP":
+      return t("stateParkEngineStop");
+    case "ST_PARK_GEAR_REVERSE":
+      return t("stateParkGearReverse");
+    case "ST_PARK_SEAT_BACK":
+      return t("stateParkSeatBack");
+    case "ST_PARK_CHECK_REAR":
+      return t("stateParkCheckRear");
+    case "ST_PARK_EXIT":
+      return t("stateParkExit");
+    case "ST_PARK_DONE":
+      return t("stateParkDone");
     case "ST_FAIL":
       return t("stateFail");
     default:
@@ -183,8 +213,10 @@ export const App: React.FC<AppProps> = ({
       laneSend({ type: "RESET", vehicle: initialVehicle });
     } else if (initialDrillId === "signal-stop") {
       signalSend({ type: "RESET", vehicle: initialVehicle });
+    } else if (initialDrillId === "move-off") {
+      moveOffSend({ type: "SKIP_TO_GOING", vehicle: initialVehicle });
     }
-  }, [initialDrillId, initialVehicle, laneSend, signalSend]);
+  }, [initialDrillId, initialVehicle, laneSend, signalSend, moveOffSend]);
 
   useEffect(() => {
     if (drillId !== "lane-change") return;
@@ -204,6 +236,12 @@ export const App: React.FC<AppProps> = ({
       setLastResult(t("resultStaleChecks"));
     }
   }, [activeState.value, activeState.context.lastViolation, lastInputType, t]);
+
+  useEffect(() => {
+    if (activeState.value === "ST_PARK_DONE") {
+      exit();
+    }
+  }, [activeState.value, exit]);
 
   useInput((input, key) => {
     if (key.ctrl && input === "c") {
@@ -362,6 +400,8 @@ export const App: React.FC<AppProps> = ({
               <Text> {t("moveOffKeys2")}</Text>
               <Text> {t("moveOffKeys3")}</Text>
               <Text> {t("moveOffKeys4")}</Text>
+              <Text> {t("parkKeys1")}</Text>
+              <Text> {t("parkKeys2")}</Text>
             </>
           ) : null}
         </Box>

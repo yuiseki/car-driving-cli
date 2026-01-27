@@ -23,7 +23,11 @@ export type MoveOffInput = {
   };
 };
 
-export type MoveOffEvent = InputEvent | { type: "RESET" } | { type: "TICK" };
+export type MoveOffEvent =
+  | InputEvent
+  | { type: "RESET"; vehicle?: VehicleState }
+  | { type: "SKIP_TO_GOING"; vehicle?: VehicleState }
+  | { type: "TICK" };
 
 const isInputEvent = (event: MoveOffEvent): event is InputEvent =>
   event.type !== "RESET" && event.type !== "TICK";
@@ -101,7 +105,10 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
         const brake = event.type === "BRAKE_SET" ? event.level : context.vehicle.brakeLevel;
         return clutch >= 1 && brake >= 1;
       },
-      startable: ({ context }) => context.vehicle.clutchLevel >= 1 && context.vehicle.brakeLevel >= 1
+      startable: ({ context }) => context.vehicle.clutchLevel >= 1 && context.vehicle.brakeLevel >= 1,
+      brakePressed: ({ event }) =>
+        (event.type === "BRAKE_SET" && event.level >= 1) || event.type === "BRAKE_TOGGLE",
+      stoppedWithClutch: ({ context }) => context.vehicle.speed === 0 && context.vehicle.clutchLevel >= 1
     },
     actions: {
       applyVehicle: assign({
@@ -139,7 +146,19 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
       signalOffLateNotified: false
     },
     on: {
-      RESET: { target: ".ST_IDLE" },
+      RESET: {
+        target: ".ST_IDLE",
+        actions: assign({
+          vehicle: ({ event, context }) => (event.type === "RESET" ? event.vehicle ?? context.vehicle : context.vehicle)
+        })
+      },
+      SKIP_TO_GOING: {
+        target: ".ST_GOING_STRAIGHT",
+        actions: assign({
+          vehicle: ({ event, context }) =>
+            event.type === "SKIP_TO_GOING" ? event.vehicle ?? context.vehicle : context.vehicle
+        })
+      },
       "*": { guard: "isInputEvent", actions: "applyVehicle" }
     },
     states: {
@@ -340,9 +359,11 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
       },
       ST_GOING_STRAIGHT: {
         on: {
+          BRAKE_SET: { target: "ST_PARK_CHECK_RM", guard: "brakePressed", actions: "applyVehicle" },
+          BRAKE_TOGGLE: { target: "ST_PARK_CHECK_RM", actions: "applyVehicle" },
           ACCEL_TOGGLE: [
-            { target: "ST_DONE_WAIT_SIGNAL_OFF", guard: "isSignalOn" },
-            { target: "ST_GOING_STRAIGHT" }
+            { target: "ST_DONE_WAIT_SIGNAL_OFF", guard: "isSignalOn", actions: "applyVehicle" },
+            { target: "ST_GOING_STRAIGHT", actions: "applyVehicle" }
           ]
         }
       },
@@ -360,6 +381,109 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
             }
           ]
         }
+      },
+      ST_PARK_CHECK_RM: {
+        on: {
+          CHECK_RM_REAR: { target: "ST_PARK_SIGNAL_LEFT" },
+          CHECK_RM: { target: "ST_PARK_SIGNAL_LEFT" }
+        }
+      },
+      ST_PARK_SIGNAL_LEFT: {
+        on: {
+          SIGNAL: {
+            target: "ST_PARK_CHECK_DM_L",
+            guard: ({ event }) => event.direction === "Left",
+            actions: "applyVehicle"
+          }
+        }
+      },
+      ST_PARK_CHECK_DM_L: {
+        on: {
+          CHECK_DM: {
+            target: "ST_PARK_CHECK_SH_L",
+            guard: ({ event }) => event.direction === "Left"
+          }
+        }
+      },
+      ST_PARK_CHECK_SH_L: {
+        on: {
+          CHECK_SH: {
+            target: "ST_PARK_STEER_LEFT",
+            guard: ({ event }) => event.direction === "Left"
+          }
+        }
+      },
+      ST_PARK_STEER_LEFT: {
+        on: {
+          STEER_START: {
+            target: "ST_PARK_DECELERATE",
+            guard: ({ event }) => event.direction === "Left",
+            actions: "applyVehicle"
+          }
+        }
+      },
+      ST_PARK_DECELERATE: {
+        always: { target: "ST_PARK_STOPPED", guard: "stoppedWithClutch" },
+        on: {
+          BRAKE_SET: { target: "ST_PARK_DECELERATE", actions: "applyVehicle" },
+          BRAKE_TOGGLE: { target: "ST_PARK_DECELERATE", actions: "applyVehicle" },
+          CLUTCH_SET: { target: "ST_PARK_DECELERATE", actions: "applyVehicle" }
+        }
+      },
+      ST_PARK_STOPPED: {
+        on: {
+          GEAR_SET: [
+            {
+              target: "ST_PARK_GEAR_NEUTRAL",
+              guard: ({ event, context }) => event.gear === "N" && context.vehicle.clutchLevel >= 1,
+              actions: "applyVehicle"
+            }
+          ]
+        }
+      },
+      ST_PARK_GEAR_NEUTRAL: {
+        on: {
+          PARK_BRAKE_UP: { target: "ST_PARK_BRAKE_UP" }
+        }
+      },
+      ST_PARK_BRAKE_UP: {
+        on: {
+          ENGINE_STOP: { target: "ST_PARK_ENGINE_STOP", actions: "applyVehicle" }
+        }
+      },
+      ST_PARK_ENGINE_STOP: {
+        on: {
+          GEAR_SET: [
+            {
+              target: "ST_PARK_GEAR_REVERSE",
+              guard: ({ event, context }) => event.gear === "R" && context.vehicle.clutchLevel >= 1,
+              actions: "applyVehicle"
+            }
+          ]
+        }
+      },
+      ST_PARK_GEAR_REVERSE: {
+        on: {
+          SEAT_BACK: { target: "ST_PARK_SEAT_BACK" }
+        }
+      },
+      ST_PARK_SEAT_BACK: {
+        on: {
+          CHECK_REAR: { target: "ST_PARK_CHECK_REAR" }
+        }
+      },
+      ST_PARK_CHECK_REAR: {
+        on: {
+          EXIT_VEHICLE: { target: "ST_PARK_EXIT" }
+        }
+      },
+      ST_PARK_EXIT: {
+        on: {
+          DOOR_CLOSE: { target: "ST_PARK_DONE" }
+        }
+      },
+      ST_PARK_DONE: {
+        type: "final"
       },
       ST_FAIL: {
         on: {
