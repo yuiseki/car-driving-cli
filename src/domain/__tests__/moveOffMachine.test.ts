@@ -60,7 +60,7 @@ describe("move-off machine", () => {
 
     expect(actor.getSnapshot().value).toBe("ST_GOING_STRAIGHT");
 
-    actor.send({ type: "ACCEL_TOGGLE" });
+    actor.send({ type: "ACCEL_SET", level: 1 });
     expect(actor.getSnapshot().value).toBe("ST_DONE_WAIT_SIGNAL_OFF");
 
     actor.send({ type: "SIGNAL_OFF" });
@@ -205,7 +205,7 @@ describe("move-off machine", () => {
     clock.advanceBy(500);
     actor.send({ type: "MOVE_OFF" });
 
-    actor.send({ type: "ACCEL_TOGGLE" });
+    actor.send({ type: "ACCEL_SET", level: 1 });
     clock.advanceBy(2000);
     actor.send({ type: "TICK" });
 
@@ -229,7 +229,7 @@ describe("move-off machine", () => {
     actor.send({ type: "MOVE_OFF" });
     actor.send({ type: "SIGNAL_OFF" });
 
-    actor.send({ type: "ACCEL_TOGGLE" });
+    actor.send({ type: "ACCEL_SET", level: 1 });
     expect(actor.getSnapshot().context.vehicle.speed).toBe(2);
 
     actor.send({ type: "BRAKE_SET", level: 1 });

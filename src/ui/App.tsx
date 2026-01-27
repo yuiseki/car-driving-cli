@@ -413,30 +413,30 @@ export const App: React.FC<AppProps> = ({
               <Box flexDirection="column" alignItems="center" marginTop={1}>
                 <Box flexDirection="column" alignItems="flex-start">
                   <Text>{t("keysGroupFeet")}</Text>
-                  <Text> {t("clutchKeys")}</Text>
-                  <Text> {t("clutchKeysHelp")}</Text>
-                  <Text> {t("brakePedalKeys")}</Text>
-                  <Text> {t("brakePedalKeysHelp")}</Text>
+                <Text> {t("clutchKeys")}</Text>
+                <Text> {t("clutchKeysHelp")}</Text>
+                <Text> {t("brakePedalKeys")}</Text>
+                <Text> {t("brakePedalKeysHelp")}</Text>
+                <Text> {t("accelPedalKeys")}</Text>
+                <Text> {t("accelPedalKeysHelp")}</Text>
                 </Box>
               </Box>
               <Box flexDirection="column" alignItems="flex-start" marginTop={1}>
                 <Text>{t("keysGroupOther")}</Text>
                 <Text> {t("steerKeys")}</Text>
                 <Text> {t("steerKeysHelp")}</Text>
-                <Text> {t("brakeKeys")}</Text>
-                <Text> {t("brakeKeysHelp")}</Text>
               </Box>
             </Box>
           ) : (
             <>
               <Text> {t("steerKeys")}</Text>
               <Text> {t("steerKeysHelp")}</Text>
-              <Text> {t("brakeKeys")}</Text>
-              <Text> {t("brakeKeysHelp")}</Text>
               <Text> {t("clutchKeys")}</Text>
               <Text> {t("clutchKeysHelp")}</Text>
               <Text> {t("brakePedalKeys")}</Text>
               <Text> {t("brakePedalKeysHelp")}</Text>
+              <Text> {t("accelPedalKeys")}</Text>
+              <Text> {t("accelPedalKeysHelp")}</Text>
               <Text> {t("parkingBrakeKeys")}</Text>
               <Text> {t("parkingBrakeKeysHelp")}</Text>
               <Text> {t("gearKeys")}</Text>

@@ -34,8 +34,7 @@ export type InputEvent =
   | { type: "SIGNAL_OFF" }
   | { type: "STEER_START"; direction: LaneChangeDirection }
   | { type: "STEER_END" }
-  | { type: "BRAKE_TOGGLE" }
-  | { type: "ACCEL_TOGGLE" }
+  | { type: "ACCEL_SET"; level: PedalLevel }
   | { type: "GEAR_SET"; gear: Gear }
   | { type: "ENGINE_START" }
   | { type: "ENGINE_STOP" }

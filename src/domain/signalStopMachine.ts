@@ -52,8 +52,14 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
     states: {
       SG_APPROACH: {
         on: {
-          BRAKE_TOGGLE: { target: "SG_STOPPED", actions: "applyVehicle" },
-          ACCEL_TOGGLE: { target: "SG_APPROACH", actions: "applyVehicle" }
+          BRAKE_SET: [
+            { target: "SG_STOPPED", guard: ({ event }) => event.level >= 1, actions: "applyVehicle" },
+            { target: "SG_APPROACH", actions: "applyVehicle" }
+          ],
+          ACCEL_SET: [
+            { target: "SG_APPROACH", guard: ({ event }) => event.level >= 1, actions: "applyVehicle" },
+            { target: "SG_APPROACH", actions: "applyVehicle" }
+          ]
         }
       },
       SG_STOPPED: {
@@ -62,10 +68,10 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
             { target: "SG_STOPPED", guard: "clutchPressed", actions: "applyVehicle" },
             { target: "SG_STOPPED" }
           ],
-          ACCEL_TOGGLE: [
+          ACCEL_SET: [
             {
               target: "SG_GO",
-              guard: ({ context }) => context.vehicle.gear === "1",
+              guard: ({ context, event }) => context.vehicle.gear === "1" && event.level >= 1,
               actions: "applyVehicle"
             },
             {
@@ -80,8 +86,14 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
       },
       SG_GO: {
         on: {
-          BRAKE_TOGGLE: { target: "SG_STOPPED", actions: "applyVehicle" },
-          ACCEL_TOGGLE: { target: "SG_GO", actions: "applyVehicle" },
+          BRAKE_SET: [
+            { target: "SG_STOPPED", guard: ({ event }) => event.level >= 1, actions: "applyVehicle" },
+            { target: "SG_GO", actions: "applyVehicle" }
+          ],
+          ACCEL_SET: [
+            { target: "SG_GO", guard: ({ event }) => event.level >= 1, actions: "applyVehicle" },
+            { target: "SG_GO", actions: "applyVehicle" }
+          ],
           GEAR_SET: [
             { target: "SG_GO", guard: "clutchPressed", actions: "applyVehicle" },
             { target: "SG_GO" }

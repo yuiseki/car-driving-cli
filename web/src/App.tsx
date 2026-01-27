@@ -278,9 +278,9 @@ const buildKeyHintEntries = (
   t: (key: Parameters<ReturnType<typeof makeT>>[0], vars?: Record<string, string>) => string
 ): KeyHintEntry[] => [
   { main: t("steerKeys"), help: t("steerKeysHelp") },
-  { main: t("brakeKeys"), help: t("brakeKeysHelp") },
   { main: t("clutchKeys"), help: t("clutchKeysHelp") },
   { main: t("brakePedalKeys"), help: t("brakePedalKeysHelp") },
+  { main: t("accelPedalKeys"), help: t("accelPedalKeysHelp") },
   { main: t("parkingBrakeKeys"), help: t("parkingBrakeKeysHelp") },
   { main: t("gearKeys"), help: t("gearKeysHelp") },
   { main: t("mirrorKeys"), help: t("mirrorKeysHelp") },

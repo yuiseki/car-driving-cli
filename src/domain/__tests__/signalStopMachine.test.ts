@@ -18,11 +18,11 @@ describe("signal-stop machine", () => {
 
     actor.send({ type: "CLUTCH_SET", level: 1 });
     actor.send({ type: "BRAKE_SET", level: 1 });
-    actor.send({ type: "BRAKE_TOGGLE" });
+    actor.send({ type: "BRAKE_SET", level: 1 });
     expect(actor.getSnapshot().value).toBe("SG_STOPPED");
 
     actor.send({ type: "GEAR_SET", gear: "2" });
-    actor.send({ type: "ACCEL_TOGGLE" });
+    actor.send({ type: "ACCEL_SET", level: 1 });
 
     const snapshot = actor.getSnapshot();
     expect(snapshot.value).toBe("SG_STALL_RECOVER_STEP1");
@@ -35,9 +35,9 @@ describe("signal-stop machine", () => {
 
     actor.send({ type: "CLUTCH_SET", level: 1 });
     actor.send({ type: "BRAKE_SET", level: 1 });
-    actor.send({ type: "BRAKE_TOGGLE" });
+    actor.send({ type: "BRAKE_SET", level: 1 });
     actor.send({ type: "GEAR_SET", gear: "2" });
-    actor.send({ type: "ACCEL_TOGGLE" });
+    actor.send({ type: "ACCEL_SET", level: 1 });
     expect(actor.getSnapshot().value).toBe("SG_STALL_RECOVER_STEP1");
 
     actor.send({ type: "GEAR_SET", gear: "N" });
@@ -58,9 +58,9 @@ describe("signal-stop machine", () => {
 
     actor.send({ type: "CLUTCH_SET", level: 1 });
     actor.send({ type: "BRAKE_SET", level: 1 });
-    actor.send({ type: "BRAKE_TOGGLE" });
+    actor.send({ type: "BRAKE_SET", level: 1 });
     actor.send({ type: "GEAR_SET", gear: "2" });
-    actor.send({ type: "ACCEL_TOGGLE" });
+    actor.send({ type: "ACCEL_SET", level: 1 });
     expect(actor.getSnapshot().value).toBe("SG_STALL_RECOVER_STEP1");
 
     actor.send({ type: "ENGINE_START" });
@@ -75,15 +75,15 @@ describe("signal-stop machine", () => {
 
     actor.send({ type: "CLUTCH_SET", level: 1 });
     actor.send({ type: "BRAKE_SET", level: 1 });
-    actor.send({ type: "BRAKE_TOGGLE" });
+    actor.send({ type: "BRAKE_SET", level: 1 });
     actor.send({ type: "GEAR_SET", gear: "2" });
-    actor.send({ type: "ACCEL_TOGGLE" });
+    actor.send({ type: "ACCEL_SET", level: 1 });
 
     actor.send({ type: "GEAR_SET", gear: "N" });
     actor.send({ type: "ENGINE_START" });
     actor.send({ type: "GEAR_SET", gear: "1" });
 
-    actor.send({ type: "ACCEL_TOGGLE" });
+    actor.send({ type: "ACCEL_SET", level: 1 });
     expect(actor.getSnapshot().value).toBe("SG_GO");
   });
 });

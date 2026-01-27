@@ -15,7 +15,7 @@ export const getExpectedAction = (
 ) => {
   if (typeof stateValue !== "string") return null;
   if (
-    lastInputType === "ACCEL_TOGGLE" &&
+    lastInputType === "ACCEL_SET" &&
     (vehicle?.speed ?? 0) > 0 &&
     stateValue.startsWith("ST_")
   ) {
@@ -65,7 +65,7 @@ export const getExpectedAction = (
     case "ST_CLEAR_TO_MOVE":
       return { label: t("actionMoveOff"), hint: "x f" };
     case "ST_GOING_STRAIGHT":
-      return { label: t("expectedAccel"), hint: "k" };
+      return { label: t("expectedAccel"), hint: "j 1" };
     case "ST_PARK_CHECK_RM":
       return { label: t("actionCheckRmRear"), hint: "m i" };
     case "ST_PARK_SIGNAL_LEFT":

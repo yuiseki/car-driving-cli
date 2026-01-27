@@ -25,6 +25,12 @@ export const applyVehicleInput = (state: VehicleState, event: InputEvent): Vehic
           engine: stalled ? "Stalled" : state.engine
         };
       }
+    case "ACCEL_SET":
+      {
+        if (event.level < 1) return state;
+        const nextSpeed = state.speed === 0 ? 1 : state.speed === 1 ? 2 : 2;
+        return { ...state, speed: nextSpeed };
+      }
     case "GEAR_SET":
       if (state.clutchLevel < 1) return state;
       return { ...state, gear: event.gear };
@@ -41,14 +47,6 @@ export const applyVehicleInput = (state: VehicleState, event: InputEvent): Vehic
       return { ...state, steerIntent: event.direction === "Left" ? "Left" : "Right" };
     case "STEER_END":
       return { ...state, steerIntent: "Straight" };
-    case "BRAKE_TOGGLE":
-      {
-        const nextSpeed = state.speed === 0 ? 1 : 0;
-        const stalled = nextSpeed === 0 && state.speed > 0 && state.clutchLevel < 1;
-        return { ...state, speed: nextSpeed, engine: stalled ? "Stalled" : state.engine };
-      }
-    case "ACCEL_TOGGLE":
-      return { ...state, speed: state.speed === 0 ? 1 : state.speed === 1 ? 2 : 2 };
     case "MOVE_OFF":
       return { ...state, speed: state.speed === 0 ? 1 : state.speed };
     default:

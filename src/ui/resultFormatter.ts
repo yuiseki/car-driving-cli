@@ -56,10 +56,8 @@ export const formatResultMessage = (
       return event.direction === "Left" ? t("resultSteerLeft") : t("resultSteerRight");
     case "STEER_END":
       return t("resultSteerEnd");
-    case "BRAKE_TOGGLE":
-      return t("resultBrakeToggle");
-    case "ACCEL_TOGGLE":
-      return t("resultAccelToggle");
+    case "ACCEL_SET":
+      return t("resultAccelSet");
     default:
       return t("accepted", { event: event.type });
   }

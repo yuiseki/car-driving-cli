@@ -107,8 +107,7 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
         return clutch >= 1 && brake >= 1;
       },
       startable: ({ context }) => context.vehicle.clutchLevel >= 1 && context.vehicle.brakeLevel >= 1,
-      brakePressed: ({ event }) =>
-        (event.type === "BRAKE_SET" && event.level >= 1) || event.type === "BRAKE_TOGGLE",
+      brakePressed: ({ event }) => event.type === "BRAKE_SET" && event.level >= 1,
       stoppedWithClutch: ({ context }) => context.vehicle.speed === 0 && context.vehicle.clutchLevel >= 1
     },
     actions: {
@@ -362,8 +361,7 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
         on: {
           ENTER_PARKING: { target: "ST_PARK_CHECK_RM" },
           BRAKE_SET: { target: "ST_PARK_CHECK_RM", guard: "brakePressed", actions: "applyVehicle" },
-          BRAKE_TOGGLE: { target: "ST_PARK_CHECK_RM", actions: "applyVehicle" },
-          ACCEL_TOGGLE: [
+          ACCEL_SET: [
             { target: "ST_DONE_WAIT_SIGNAL_OFF", guard: "isSignalOn", actions: "applyVehicle" },
             { target: "ST_GOING_STRAIGHT", actions: "applyVehicle" }
           ]
@@ -428,7 +426,6 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
         always: { target: "ST_PARK_STOPPED", guard: "stoppedWithClutch" },
         on: {
           BRAKE_SET: { target: "ST_PARK_DECELERATE", actions: "applyVehicle" },
-          BRAKE_TOGGLE: { target: "ST_PARK_DECELERATE", actions: "applyVehicle" },
           CLUTCH_SET: { target: "ST_PARK_DECELERATE", actions: "applyVehicle" }
         }
       },

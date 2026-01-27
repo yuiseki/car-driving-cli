@@ -39,10 +39,26 @@ const parseEvent = (name: string): InputEvent => {
       return { type: "STEER_START", direction: "Right" };
     case "STEER_END":
       return { type: "STEER_END" };
-    case "BRAKE_TOGGLE":
-      return { type: "BRAKE_TOGGLE" };
-    case "ACCEL_TOGGLE":
-      return { type: "ACCEL_TOGGLE" };
+    case "ACCEL_0":
+      return { type: "ACCEL_SET", level: 0 };
+    case "ACCEL_1":
+      return { type: "ACCEL_SET", level: 1 };
+    case "ACCEL_2":
+      return { type: "ACCEL_SET", level: 2 };
+    case "ACCEL_3":
+      return { type: "ACCEL_SET", level: 3 };
+    case "ACCEL_4":
+      return { type: "ACCEL_SET", level: 4 };
+    case "ACCEL_5":
+      return { type: "ACCEL_SET", level: 5 };
+    case "ACCEL_6":
+      return { type: "ACCEL_SET", level: 6 };
+    case "ACCEL_7":
+      return { type: "ACCEL_SET", level: 7 };
+    case "ACCEL_8":
+      return { type: "ACCEL_SET", level: 8 };
+    case "ACCEL_9":
+      return { type: "ACCEL_SET", level: 9 };
     case "GEAR_N":
       return { type: "GEAR_SET", gear: "N" };
     case "GEAR_1":
