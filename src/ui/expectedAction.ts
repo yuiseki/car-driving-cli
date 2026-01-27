@@ -25,7 +25,7 @@ export const getExpectedAction = (
     return { label: t("expectedAccel"), hint: "j 1" };
   }
   if (stateValue === "ST_PB_DOWN" && lastInputType === "MOVE_OFF" && lastViolation === "STALE_CHECKS") {
-    return { label: t("actionCheckRmRear"), hint: "m i" };
+    return { label: t("actionCheckRmRear"), hint: "r i" };
   }
   switch (stateValue) {
     case "ST_IDLE":
@@ -55,7 +55,7 @@ export const getExpectedAction = (
     case "ST_GEAR_1":
       return { label: t("actionParkBrakeDown"), hint: "d x" };
     case "ST_PB_DOWN":
-      return { label: t("actionCheckRmRear"), hint: "m i" };
+      return { label: t("actionCheckRmRear"), hint: "r i" };
     case "ST_CHECK_RM":
       return { label: t("actionSignalRight"), hint: ". l" };
     case "ST_SIGNAL_RIGHT":
@@ -67,13 +67,13 @@ export const getExpectedAction = (
     case "ST_GOING_STRAIGHT":
       return { label: t("expectedAccel"), hint: "j 1" };
     case "ST_PARK_CHECK_RM":
-      return { label: t("actionCheckRmRear"), hint: "m i" };
+      return { label: t("actionCheckRmRear"), hint: "r i" };
     case "ST_PARK_SIGNAL_LEFT":
       return { label: t("actionSignalLeft"), hint: ". h" };
     case "ST_PARK_CHECK_DM_L":
-      return { label: t("actionCheckDmLeftRear"), hint: "m h" };
+      return { label: t("actionCheckDmLeftRear"), hint: "r a" };
     case "ST_PARK_CHECK_SH_L":
-      return { label: t("actionCheckShoulderLeft"), hint: "u h" };
+      return { label: t("actionCheckShoulderLeft"), hint: "v a" };
     case "ST_PARK_STEER_LEFT":
       return { label: t("actionSteerLeft"), hint: "h" };
     case "ST_PARK_DECELERATE":
@@ -85,7 +85,7 @@ export const getExpectedAction = (
       }
       return { label: t("actionGearNeutral"), hint: "g t" };
     case "ST_PARK_STOPPED":
-      return { label: t("actionGearNeutral"), hint: "g n" };
+      return { label: t("actionGearNeutral"), hint: "g t" };
     case "ST_PARK_GEAR_NEUTRAL":
       return { label: t("actionParkBrakeUp"), hint: "d e" };
     case "ST_PARK_BRAKE_UP":
@@ -101,7 +101,7 @@ export const getExpectedAction = (
     case "ST_PARK_EXIT":
       return { label: t("actionDoorClose"), hint: "x d" };
     case "LC_NEED_RM":
-      return { label: t("actionCheckRmRear"), hint: "m i" };
+      return { label: t("actionCheckRmRear"), hint: "r i" };
     case "LC_NEED_SIGNAL":
       return { label: t("actionSignalRight"), hint: ". l" };
     case "LC_NEED_DM":
