@@ -47,7 +47,7 @@ describe("getExpectedAction", () => {
       actor.getSnapshot().context.vehicle,
       actor.getSnapshot().context.lastViolation
     );
-    expect(expected?.label).toBe("アクセルを踏む (j 1)");
+    expect(expected?.label).toBe("アクセルを踏む");
   });
 
   it("returns lane-change next action based on state", () => {

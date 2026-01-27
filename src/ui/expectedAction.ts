@@ -22,7 +22,7 @@ export const getExpectedAction = (
     return null;
   }
   if (lastInputType === "MOVE_OFF" && (vehicle?.speed ?? 0) > 0) {
-    return { label: t("expectedAccel"), hint: "k" };
+    return { label: t("expectedAccel"), hint: "j 1" };
   }
   if (stateValue === "ST_PB_DOWN" && lastInputType === "MOVE_OFF" && lastViolation === "STALE_CHECKS") {
     return { label: t("actionCheckRmRear"), hint: "m i" };
