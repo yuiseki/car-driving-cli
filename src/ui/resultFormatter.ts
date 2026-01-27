@@ -14,8 +14,10 @@ export const formatResultMessage = (
       return t("resultRmAdjust");
     case "BELT_ON":
       return t("resultBeltOn");
-    case "PEDALS_DEPRESS":
-      return t("resultPedalsDepress");
+    case "CLUTCH_SET":
+      return t("resultClutchSet");
+    case "BRAKE_SET":
+      return t("resultBrakeSet");
     case "GEAR_SET":
       return t("resultGearSet", { gear: event.gear });
     case "ENGINE_START":

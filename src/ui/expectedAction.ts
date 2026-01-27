@@ -37,7 +37,13 @@ export const getExpectedAction = (
     case "ST_RM_ADJUSTED":
       return { label: t("actionBeltOn"), hint: "x b" };
     case "ST_BELT_ON":
-      return { label: t("actionPedalsDepress"), hint: "x p" };
+      if ((vehicle?.clutchLevel ?? 0) < 1) {
+        return { label: t("actionClutchPress"), hint: "c 1" };
+      }
+      if ((vehicle?.brakeLevel ?? 0) < 1) {
+        return { label: t("actionBrakePress"), hint: "b 1" };
+      }
+      return { label: t("actionGearNeutral"), hint: "g n" };
     case "ST_PEDALS_DEPRESSED":
       return { label: t("actionGearNeutral"), hint: "g n" };
     case "ST_GEAR_NEUTRAL":

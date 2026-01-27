@@ -46,7 +46,8 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
           "SEAT_ADJUST",
           "RM_ADJUST",
           "BELT_ON",
-          "PEDALS_DEPRESS",
+          "CLUTCH_SET",
+          "BRAKE_SET",
           "GEAR_SET",
           "ENGINE_START",
           "DM_ADJUST",
@@ -65,7 +66,8 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
           "SEAT_ADJUST",
           "RM_ADJUST",
           "BELT_ON",
-          "PEDALS_DEPRESS",
+          "CLUTCH_SET",
+          "BRAKE_SET",
           "GEAR_SET",
           "ENGINE_START",
           "DM_ADJUST",
@@ -93,7 +95,13 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
       signalOffLate: ({ context }) =>
         context.moveOffAt !== null &&
         !context.signalOffLateNotified &&
-        input.clock.now() - context.moveOffAt > input.timing.W_signal_off_after_move * 1000
+        input.clock.now() - context.moveOffAt > input.timing.W_signal_off_after_move * 1000,
+      pedalsPressed: ({ context, event }) => {
+        const clutch = event.type === "CLUTCH_SET" ? event.level : context.vehicle.clutchLevel;
+        const brake = event.type === "BRAKE_SET" ? event.level : context.vehicle.brakeLevel;
+        return clutch >= 1 && brake >= 1;
+      },
+      startable: ({ context }) => context.vehicle.clutchLevel >= 1 && context.vehicle.brakeLevel >= 1
     },
     actions: {
       applyVehicle: assign({
@@ -161,7 +169,14 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
       },
       ST_BELT_ON: {
         on: {
-          PEDALS_DEPRESS: { target: "ST_PEDALS_DEPRESSED" },
+          CLUTCH_SET: [
+            { target: "ST_PEDALS_DEPRESSED", guard: "pedalsPressed", actions: "applyVehicle" },
+            { target: "ST_BELT_ON", actions: "applyVehicle" }
+          ],
+          BRAKE_SET: [
+            { target: "ST_PEDALS_DEPRESSED", guard: "pedalsPressed", actions: "applyVehicle" },
+            { target: "ST_BELT_ON", actions: "applyVehicle" }
+          ],
           "*": { guard: "isOrderEvent", actions: ["applyVehicle", "markWrongOrder"] }
         }
       },
@@ -170,7 +185,7 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
           GEAR_SET: [
             {
               target: "ST_GEAR_NEUTRAL",
-              guard: ({ event }) => event.gear === "N",
+              guard: ({ event, context }) => event.gear === "N" && context.vehicle.clutchLevel >= 1,
               actions: "applyVehicle"
             },
             {
@@ -183,7 +198,10 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
       },
       ST_GEAR_NEUTRAL: {
         on: {
-          ENGINE_START: { target: "ST_ENGINE_RUNNING", actions: "applyVehicle" },
+          ENGINE_START: [
+            { target: "ST_ENGINE_RUNNING", guard: "startable", actions: "applyVehicle" },
+            { target: "ST_GEAR_NEUTRAL", actions: ["applyVehicle", "markWrongOrder"] }
+          ],
           "*": { guard: "isOrderEvent", actions: ["applyVehicle", "markWrongOrder"] }
         }
       },
@@ -198,7 +216,7 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
           GEAR_SET: [
             {
               target: "ST_GEAR_1",
-              guard: ({ event }) => event.gear === "1",
+              guard: ({ event, context }) => event.gear === "1" && context.vehicle.clutchLevel >= 1,
               actions: "applyVehicle"
             },
             {

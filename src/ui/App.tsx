@@ -337,6 +337,10 @@ export const App: React.FC<AppProps> = ({
           <Text> {t("steerKeysHelp")}</Text>
           <Text> {t("brakeKeys")}</Text>
           <Text> {t("brakeKeysHelp")}</Text>
+          <Text> {t("clutchKeys")}</Text>
+          <Text> {t("clutchKeysHelp")}</Text>
+          <Text> {t("brakePedalKeys")}</Text>
+          <Text> {t("brakePedalKeysHelp")}</Text>
           <Text> {t("gearKeys")}</Text>
           <Text> {t("gearKeysHelp")}</Text>
           <Text> {t("mirrorKeys")}</Text>

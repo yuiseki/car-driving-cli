@@ -2,6 +2,7 @@ export type Gear = "N" | "1" | "2" | "3" | "4" | "5" | "R";
 export type EngineState = "Running" | "Stalled";
 export type TurnSignal = "Off" | "Left" | "Right" | "Hazard";
 export type SteerIntent = "Straight" | "Left" | "Right";
+export type PedalLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export type VehicleState = {
   speed: 0 | 1 | 2;
@@ -9,6 +10,8 @@ export type VehicleState = {
   engine: EngineState;
   turnSignal: TurnSignal;
   steerIntent: SteerIntent;
+  clutchLevel: PedalLevel;
+  brakeLevel: PedalLevel;
 };
 
 export type LaneChangeDirection = "Left" | "Right";
@@ -18,7 +21,6 @@ export type InputEvent =
   | { type: "SEAT_ADJUST" }
   | { type: "RM_ADJUST" }
   | { type: "BELT_ON" }
-  | { type: "PEDALS_DEPRESS" }
   | { type: "DM_ADJUST" }
   | { type: "PARK_BRAKE_DOWN" }
   | { type: "CHECK_RM_REAR" }
@@ -37,6 +39,8 @@ export type InputEvent =
   | { type: "GEAR_SET"; gear: Gear }
   | { type: "ENGINE_START" }
   | { type: "ENGINE_STOP" }
+  | { type: "CLUTCH_SET"; level: PedalLevel }
+  | { type: "BRAKE_SET"; level: PedalLevel }
   | { type: "PAUSE" }
   | { type: "RESUME" };
 

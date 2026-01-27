@@ -26,7 +26,9 @@ const run = async () => {
         gear: "1",
         engine: "Running",
         turnSignal: "Off",
-        steerIntent: "Straight"
+        steerIntent: "Straight",
+        clutchLevel: 1,
+        brakeLevel: 1
       }
     : undefined;
 

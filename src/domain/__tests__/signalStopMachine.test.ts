@@ -16,6 +16,8 @@ describe("signal-stop machine", () => {
 
     expect(actor.getSnapshot().value).toBe("SG_APPROACH");
 
+    actor.send({ type: "CLUTCH_SET", level: 1 });
+    actor.send({ type: "BRAKE_SET", level: 1 });
     actor.send({ type: "BRAKE_TOGGLE" });
     expect(actor.getSnapshot().value).toBe("SG_STOPPED");
 
@@ -31,6 +33,8 @@ describe("signal-stop machine", () => {
     const { machine } = createMachine();
     const actor = createActor(machine).start();
 
+    actor.send({ type: "CLUTCH_SET", level: 1 });
+    actor.send({ type: "BRAKE_SET", level: 1 });
     actor.send({ type: "BRAKE_TOGGLE" });
     actor.send({ type: "GEAR_SET", gear: "2" });
     actor.send({ type: "ACCEL_TOGGLE" });
@@ -52,6 +56,8 @@ describe("signal-stop machine", () => {
     const { machine } = createMachine();
     const actor = createActor(machine).start();
 
+    actor.send({ type: "CLUTCH_SET", level: 1 });
+    actor.send({ type: "BRAKE_SET", level: 1 });
     actor.send({ type: "BRAKE_TOGGLE" });
     actor.send({ type: "GEAR_SET", gear: "2" });
     actor.send({ type: "ACCEL_TOGGLE" });
@@ -67,6 +73,8 @@ describe("signal-stop machine", () => {
     const { machine } = createMachine();
     const actor = createActor(machine).start();
 
+    actor.send({ type: "CLUTCH_SET", level: 1 });
+    actor.send({ type: "BRAKE_SET", level: 1 });
     actor.send({ type: "BRAKE_TOGGLE" });
     actor.send({ type: "GEAR_SET", gear: "2" });
     actor.send({ type: "ACCEL_TOGGLE" });

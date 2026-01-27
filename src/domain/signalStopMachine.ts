@@ -28,6 +28,10 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
       setViolation: assign({
         lastViolation: (_, { violation }: { violation: ViolationCode }) => violation
       })
+    },
+    guards: {
+      clutchPressed: ({ context }) => context.vehicle.clutchLevel >= 1,
+      startable: ({ context }) => context.vehicle.clutchLevel >= 1 && context.vehicle.brakeLevel >= 1
     }
   }).createMachine({
     id: "signal-stop",
@@ -41,7 +45,9 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
         actions: assign({
           vehicle: ({ event, context }) => (event.type === "RESET" ? event.vehicle ?? context.vehicle : context.vehicle)
         })
-      }
+      },
+      CLUTCH_SET: { actions: "applyVehicle" },
+      BRAKE_SET: { actions: "applyVehicle" }
     },
     states: {
       SG_APPROACH: {
@@ -52,7 +58,10 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
       },
       SG_STOPPED: {
         on: {
-          GEAR_SET: { target: "SG_STOPPED", actions: "applyVehicle" },
+          GEAR_SET: [
+            { target: "SG_STOPPED", guard: "clutchPressed", actions: "applyVehicle" },
+            { target: "SG_STOPPED" }
+          ],
           ACCEL_TOGGLE: [
             {
               target: "SG_GO",
@@ -73,7 +82,10 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
         on: {
           BRAKE_TOGGLE: { target: "SG_STOPPED", actions: "applyVehicle" },
           ACCEL_TOGGLE: { target: "SG_GO", actions: "applyVehicle" },
-          GEAR_SET: { target: "SG_GO", actions: "applyVehicle" }
+          GEAR_SET: [
+            { target: "SG_GO", guard: "clutchPressed", actions: "applyVehicle" },
+            { target: "SG_GO" }
+          ]
         }
       },
       SG_STALL_RECOVER_STEP1: {
@@ -81,7 +93,7 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
           GEAR_SET: [
             {
               target: "SG_STALL_RECOVER_STEP2",
-              guard: ({ event }) => event.gear === "N",
+              guard: ({ event, context }) => event.gear === "N" && context.vehicle.clutchLevel >= 1,
               actions: "applyVehicle"
             },
             {
@@ -97,7 +109,10 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
       },
       SG_STALL_RECOVER_STEP2: {
         on: {
-          ENGINE_START: { target: "SG_STALL_RECOVER_STEP3", actions: "applyVehicle" },
+          ENGINE_START: [
+            { target: "SG_STALL_RECOVER_STEP3", guard: "startable", actions: "applyVehicle" },
+            { target: "SG_STALL_RECOVER_STEP2", actions: ["applyVehicle", { type: "setViolation", params: { violation: "RECOVERY_ORDER" } }] }
+          ],
           GEAR_SET: {
             target: "SG_STALL_RECOVER_STEP2",
             actions: ["applyVehicle", { type: "setViolation", params: { violation: "RECOVERY_ORDER" } }]
@@ -109,7 +124,7 @@ export const createSignalStopMachine = (_input: SignalStopInput) =>
           GEAR_SET: [
             {
               target: "SG_GO",
-              guard: ({ event }) => event.gear === "1",
+              guard: ({ event, context }) => event.gear === "1" && context.vehicle.clutchLevel >= 1,
               actions: "applyVehicle"
             },
             {

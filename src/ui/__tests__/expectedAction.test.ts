@@ -23,7 +23,8 @@ describe("getExpectedAction", () => {
     actor.send({ type: "SEAT_ADJUST" });
     actor.send({ type: "RM_ADJUST" });
     actor.send({ type: "BELT_ON" });
-    actor.send({ type: "PEDALS_DEPRESS" });
+    actor.send({ type: "CLUTCH_SET", level: 1 });
+    actor.send({ type: "BRAKE_SET", level: 1 });
     actor.send({ type: "GEAR_SET", gear: "N" });
     actor.send({ type: "ENGINE_START" });
     actor.send({ type: "DM_ADJUST" });

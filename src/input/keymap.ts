@@ -61,6 +61,46 @@ const parseEvent = (name: string): InputEvent => {
       return { type: "ENGINE_START" };
     case "ENGINE_STOP":
       return { type: "ENGINE_STOP" };
+    case "CLUTCH_0":
+      return { type: "CLUTCH_SET", level: 0 };
+    case "CLUTCH_1":
+      return { type: "CLUTCH_SET", level: 1 };
+    case "CLUTCH_2":
+      return { type: "CLUTCH_SET", level: 2 };
+    case "CLUTCH_3":
+      return { type: "CLUTCH_SET", level: 3 };
+    case "CLUTCH_4":
+      return { type: "CLUTCH_SET", level: 4 };
+    case "CLUTCH_5":
+      return { type: "CLUTCH_SET", level: 5 };
+    case "CLUTCH_6":
+      return { type: "CLUTCH_SET", level: 6 };
+    case "CLUTCH_7":
+      return { type: "CLUTCH_SET", level: 7 };
+    case "CLUTCH_8":
+      return { type: "CLUTCH_SET", level: 8 };
+    case "CLUTCH_9":
+      return { type: "CLUTCH_SET", level: 9 };
+    case "BRAKE_0":
+      return { type: "BRAKE_SET", level: 0 };
+    case "BRAKE_1":
+      return { type: "BRAKE_SET", level: 1 };
+    case "BRAKE_2":
+      return { type: "BRAKE_SET", level: 2 };
+    case "BRAKE_3":
+      return { type: "BRAKE_SET", level: 3 };
+    case "BRAKE_4":
+      return { type: "BRAKE_SET", level: 4 };
+    case "BRAKE_5":
+      return { type: "BRAKE_SET", level: 5 };
+    case "BRAKE_6":
+      return { type: "BRAKE_SET", level: 6 };
+    case "BRAKE_7":
+      return { type: "BRAKE_SET", level: 7 };
+    case "BRAKE_8":
+      return { type: "BRAKE_SET", level: 8 };
+    case "BRAKE_9":
+      return { type: "BRAKE_SET", level: 9 };
     case "DOOR_CLOSE":
       return { type: "DOOR_CLOSE" };
     case "SEAT_ADJUST":
@@ -69,8 +109,6 @@ const parseEvent = (name: string): InputEvent => {
       return { type: "RM_ADJUST" };
     case "BELT_ON":
       return { type: "BELT_ON" };
-    case "PEDALS_DEPRESS":
-      return { type: "PEDALS_DEPRESS" };
     case "DM_ADJUST":
       return { type: "DM_ADJUST" };
     case "PARK_BRAKE_DOWN":
