@@ -180,8 +180,10 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
       >
         <div>
           <div>
-            {t("state")} {formatStateValue(state.value, t)}
+            <strong>{t("state")} {formatStateValue(state.value, t)}</strong>
           </div>
+          <div style={{marginLeft: "1rem"}}>
+
           <div>
             {t("lastInput")} {lastInput || "-"}
           </div>
@@ -192,10 +194,13 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
             {t("expected")} {expectedText}
           </div>
           {state.context.lastViolation ? <div>violation: {state.context.lastViolation}</div> : null}
+          </div>
         </div>
-        <div>
-          <div>{t("vehicle")}</div>
-          <VehicleView vehicle={state.context.vehicle} t={t} />
+        <div style={{ marginLeft: compact ? 0 : "auto" }}>
+          <div style={{ textAlign: "left" }}><strong>{t("vehicle")}</strong></div>
+          <div style={{ textAlign: "left", marginLeft: "1rem" }}>
+            <VehicleView vehicle={state.context.vehicle} t={t} />
+          </div>
         </div>
       </section>
 
