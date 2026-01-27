@@ -43,9 +43,9 @@ export const getExpectedAction = (
       if ((vehicle?.brakeLevel ?? 0) < 1) {
         return { label: t("actionBrakePress"), hint: "b 1" };
       }
-      return { label: t("actionGearNeutral"), hint: "g n" };
+      return { label: t("actionGearNeutral"), hint: "g t" };
     case "ST_PEDALS_DEPRESSED":
-      return { label: t("actionGearNeutral"), hint: "g n" };
+      return { label: t("actionGearNeutral"), hint: "g t" };
     case "ST_GEAR_NEUTRAL":
       return { label: t("actionEngineStart"), hint: "e i" };
     case "ST_ENGINE_RUNNING":
@@ -83,7 +83,7 @@ export const getExpectedAction = (
       if ((vehicle?.speed ?? 0) > 0) {
         return { label: t("actionBrakePress"), hint: "b 1" };
       }
-      return { label: t("actionGearNeutral"), hint: "g n" };
+      return { label: t("actionGearNeutral"), hint: "g t" };
     case "ST_PARK_STOPPED":
       return { label: t("actionGearNeutral"), hint: "g n" };
     case "ST_PARK_GEAR_NEUTRAL":

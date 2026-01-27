@@ -27,6 +27,7 @@ export const defaultConfig: AppConfig = {
     "j 9": "ACCEL_9",
     "j 0": "ACCEL_0",
     "g n": "GEAR_N",
+    "g t": "GEAR_N",
     "g 1": "GEAR_1",
     "g 2": "GEAR_2",
     "g 3": "GEAR_3",
