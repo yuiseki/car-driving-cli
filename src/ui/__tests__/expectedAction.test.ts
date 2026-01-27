@@ -68,6 +68,6 @@ describe("getExpectedAction", () => {
 
     const expected = getExpectedAction(actor.getSnapshot().value, t);
     expect(expected?.label).toBe("右合図");
-    expect(expected?.hint).toBe("u l");
+    expect(expected?.hint).toBe(". l");
   });
 });
