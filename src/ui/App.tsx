@@ -265,7 +265,8 @@ export const App: React.FC<AppProps> = ({
     }
   });
 
-  const showHints = showHelp || pendingPrefix === null || (dimensions.rows ?? 0) >= 28;
+  const compact = (dimensions.columns ?? 100) < 90 || (dimensions.rows ?? 0) < 24;
+  const showHints = !compact && (showHelp || pendingPrefix === null || (dimensions.rows ?? 0) >= 28);
 
   const layoutWidth = Math.min(dimensions.columns ?? 100, 100);
   const contentWidth = Math.max(layoutWidth - 2, 1);
@@ -278,8 +279,8 @@ export const App: React.FC<AppProps> = ({
       height={dimensions.rows ?? undefined}
     >
       <Text>{t("appTitle", { drillId, shortcuts: t("shortcuts") })}</Text>
-      <Box marginTop={1}>
-        <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={48}>
+      <Box marginTop={1} flexDirection={compact ? "column" : "row"}>
+        <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={compact ? 0 : 48}>
           <Text>
             {t("state")} {formatStateValue(activeState.value, t)}
           </Text>
@@ -300,7 +301,12 @@ export const App: React.FC<AppProps> = ({
             )}
           </Text>
         </Box>
-        <Box flexDirection="column" marginLeft={4} minWidth={20}>
+        <Box
+          flexDirection="column"
+          marginLeft={compact ? 0 : 4}
+          marginTop={compact ? 1 : 0}
+          minWidth={compact ? 0 : 20}
+        >
           <Text>{t("vehicle")}</Text>
           <Text>
             {t("speed")} {activeState.context.vehicle.speed}
@@ -355,7 +361,11 @@ export const App: React.FC<AppProps> = ({
             </>
           ) : null}
         </Box>
-      ) : null}
+      ) : (
+        <Box marginTop={1}>
+          <Text>{t("keysCompact")}</Text>
+        </Box>
+      )}
       <Box marginTop={1}>
         <Text inverse>
           {buildStatusLine({

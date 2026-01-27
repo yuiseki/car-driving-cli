@@ -217,7 +217,7 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
 
       <section style={{ marginTop: "1rem" }}>
         <h2 style={{ marginBottom: "0.3rem" }}>キー操作</h2>
-        <KeyHints t={t} compact={compact} />
+        {compact ? <div>?: キーヒント</div> : <KeyHints t={t} compact={compact} />}
       </section>
 
       <footer
