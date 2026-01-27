@@ -65,8 +65,6 @@ const parseEvent = (name: string): InputEvent => {
       return { type: "PARK_BRAKE_UP" };
     case "SEAT_BACK":
       return { type: "SEAT_BACK" };
-    case "CHECK_REAR":
-      return { type: "CHECK_REAR" };
     case "EXIT_VEHICLE":
       return { type: "EXIT_VEHICLE" };
     case "CLUTCH_0":

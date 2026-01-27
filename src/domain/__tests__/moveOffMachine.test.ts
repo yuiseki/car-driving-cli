@@ -252,7 +252,7 @@ describe("move-off machine", () => {
     actor.send({ type: "ENGINE_STOP" });
     actor.send({ type: "GEAR_SET", gear: "R" });
     actor.send({ type: "SEAT_BACK" });
-    actor.send({ type: "CHECK_REAR" });
+    actor.send({ type: "CHECK_SH", direction: "Right" });
     actor.send({ type: "EXIT_VEHICLE" });
     actor.send({ type: "DOOR_CLOSE" });
 

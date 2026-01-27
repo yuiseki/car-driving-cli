@@ -28,8 +28,6 @@ export const formatResultMessage = (
       return t("resultParkBrakeUp");
     case "SEAT_BACK":
       return t("resultSeatBack");
-    case "CHECK_REAR":
-      return t("resultCheckRear");
     case "EXIT_VEHICLE":
       return t("resultExitVehicle");
     case "DM_ADJUST":

@@ -87,17 +87,17 @@ export const getExpectedAction = (
     case "ST_PARK_STOPPED":
       return { label: t("actionGearNeutral"), hint: "g n" };
     case "ST_PARK_GEAR_NEUTRAL":
-      return { label: t("actionParkBrakeUp"), hint: "p b" };
+      return { label: t("actionParkBrakeUp"), hint: "z b" };
     case "ST_PARK_BRAKE_UP":
       return { label: t("actionEngineStop"), hint: "e o" };
     case "ST_PARK_ENGINE_STOP":
       return { label: t("actionGearReverse"), hint: "g r" };
     case "ST_PARK_GEAR_REVERSE":
-      return { label: t("actionSeatBack"), hint: "p s" };
+      return { label: t("actionSeatBack"), hint: "z s" };
     case "ST_PARK_SEAT_BACK":
-      return { label: t("actionCheckRear"), hint: "p r" };
+      return { label: t("actionCheckRear"), hint: "v l" };
     case "ST_PARK_CHECK_REAR":
-      return { label: t("actionExitVehicle"), hint: "p e" };
+      return { label: t("actionExitVehicle"), hint: "z e" };
     case "ST_PARK_EXIT":
       return { label: t("actionDoorClose"), hint: "x d" };
     case "LC_NEED_RM":

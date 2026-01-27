@@ -469,7 +469,10 @@ export const createMoveOffMachine = (input: MoveOffInput) =>
       },
       ST_PARK_SEAT_BACK: {
         on: {
-          CHECK_REAR: { target: "ST_PARK_CHECK_REAR" }
+          CHECK_SH: {
+            target: "ST_PARK_CHECK_REAR",
+            guard: ({ event }) => event.direction === "Right"
+          }
         }
       },
       ST_PARK_CHECK_REAR: {
