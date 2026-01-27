@@ -11,6 +11,7 @@ import { createSpeechController } from "./speech/speech.js";
 import type { SessionLogger } from "@src/logging/logger.js";
 import { formatResultMessage } from "@src/ui/resultFormatter.js";
 import type { VehicleState } from "@src/domain/types.js";
+import { useWindowWidth } from "./hooks/useWindowWidth.js";
 
 type Props = {
   config: AppConfig;
@@ -60,6 +61,8 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
   const expected = getExpectedAction(state.value, t, lastInputType, state.context.vehicle, state.context.lastViolation);
   const drillLabel = t("drillMoveOff");
   const expectedText = expected ? `${expected.label}${expected.hint ? ` (${expected.hint})` : ""}` : "-";
+  const width = useWindowWidth();
+  const compact = width !== null && width < 860;
 
   useEffect(() => {
     if (lastInputType === "MOVE_OFF" && state.value === "ST_GOING_STRAIGHT") {
@@ -104,8 +107,22 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
   }, [clock, config, introPending, logger, send, sessionId, state.context.vehicle, state.value, t]);
 
   return (
-    <div style={{ fontFamily: "sans-serif", padding: "1rem", lineHeight: 1.6 }}>
-      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem" }}>
+    <div
+      style={{
+        fontFamily: "sans-serif",
+        padding: compact ? "0.75rem" : "1rem",
+        lineHeight: compact ? 1.4 : 1.6
+      }}
+    >
+      <header
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "0.75rem",
+          rowGap: "0.35rem"
+        }}
+      >
         <h1 style={{ margin: 0 }}>MT手順トレーナー Web</h1>
         <button onClick={() => setLocale(toggleLocale(locale))}>lang: {locale}</button>
         <button onClick={() => setSpeechEnabled((v) => !v)}>
@@ -167,7 +184,15 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
         </div>
       ) : null}
 
-      <section style={{ marginTop: "1rem", display: "flex", gap: "2rem", flexWrap: "wrap" }}>
+      <section
+        style={{
+          marginTop: "1rem",
+          display: "flex",
+          gap: compact ? "1rem" : "2rem",
+          flexWrap: "wrap",
+          flexDirection: compact ? "column" : "row"
+        }}
+      >
         <div>
           <h2 style={{ marginBottom: "0.3rem" }}>{t("state")}</h2>
           <div>
@@ -192,10 +217,17 @@ export const App: React.FC<Props> = ({ config, clock, locale: initialLocale, log
 
       <section style={{ marginTop: "1rem" }}>
         <h2 style={{ marginBottom: "0.3rem" }}>キー操作</h2>
-        <KeyHints t={t} />
+        <KeyHints t={t} compact={compact} />
       </section>
 
-      <footer style={{ marginTop: "1rem", padding: "0.5rem", border: "1px solid #ccc" }}>
+      <footer
+        style={{
+          marginTop: "1rem",
+          padding: "0.5rem",
+          border: "1px solid #ccc",
+          fontSize: compact ? "0.9rem" : "1rem"
+        }}
+      >
         {drillLabel} | {formatStateValue(state.value, t)} | next: {expectedText} | last: {lastInput || "-"}
       </footer>
     </div>
@@ -260,10 +292,19 @@ const buildKeyHintEntries = (
 
 export const KeyHints: React.FC<{
   t: (key: Parameters<ReturnType<typeof makeT>>[0], vars?: Record<string, string>) => string;
-}> = ({ t }) => {
+  compact?: boolean;
+}> = ({ t, compact }) => {
   const entries = buildKeyHintEntries(t);
   return (
-    <ul style={{ listStyle: "none", paddingLeft: 0, margin: 0 }}>
+    <ul
+      style={{
+        listStyle: "none",
+        paddingLeft: 0,
+        margin: 0,
+        fontSize: compact ? "0.9rem" : "1rem",
+        lineHeight: compact ? 1.4 : 1.6
+      }}
+    >
       {entries.map((entry, idx) => (
         <li key={idx} style={{ marginBottom: "0.35rem", marginLeft: entry.indent ? "1.5rem" : 0 }}>
           <div>
