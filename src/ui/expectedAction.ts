@@ -57,7 +57,7 @@ export const getExpectedAction = (
     case "ST_PB_DOWN":
       return { label: t("actionCheckRmRear"), hint: "m i" };
     case "ST_CHECK_RM":
-      return { label: t("actionSignalRight"), hint: "s l" };
+      return { label: t("actionSignalRight"), hint: "u l" };
     case "ST_SIGNAL_RIGHT":
       return { label: t("actionCheckDmRightRear"), hint: "m l" };
     case "ST_CHECK_DM_R":
@@ -69,7 +69,7 @@ export const getExpectedAction = (
     case "ST_PARK_CHECK_RM":
       return { label: t("actionCheckRmRear"), hint: "m i" };
     case "ST_PARK_SIGNAL_LEFT":
-      return { label: t("actionSignalLeft"), hint: "s h" };
+      return { label: t("actionSignalLeft"), hint: "u h" };
     case "ST_PARK_CHECK_DM_L":
       return { label: t("actionCheckDmLeftRear"), hint: "m h" };
     case "ST_PARK_CHECK_SH_L":
@@ -103,7 +103,7 @@ export const getExpectedAction = (
     case "LC_NEED_RM":
       return { label: t("actionCheckRmRear"), hint: "m i" };
     case "LC_NEED_SIGNAL":
-      return { label: t("actionSignalRight"), hint: "s l" };
+      return { label: t("actionSignalRight"), hint: "u l" };
     case "LC_NEED_DM":
       return { label: t("actionCheckDmRightRear"), hint: "m l" };
     case "LC_NEED_SHOULDER":
@@ -113,7 +113,7 @@ export const getExpectedAction = (
     case "LC_STEERING":
       return { label: t("actionSteerEnd"), hint: "0" };
     case "LC_DONE_WAIT_SIGNAL_OFF":
-      return { label: t("actionSignalOff"), hint: "s o" };
+      return { label: t("actionSignalOff"), hint: "u o" };
     default:
       return null;
   }
