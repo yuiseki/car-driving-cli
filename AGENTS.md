@@ -20,6 +20,7 @@ These are mandatory for task completion.
 - You may commit without user confirmation only when both `npm run lint` and `npm run test` pass.
 - For UI changes, user feedback is required before committing.
 - When a push is rejected due to remote updates, prefer `git pull --rebase` to integrate. This does not require user confirmation.
+- After committing, push immediately without asking unless there is a special reason not to.
 
 ## Project Structure
 - `src/domain/` XState machines and domain logic
