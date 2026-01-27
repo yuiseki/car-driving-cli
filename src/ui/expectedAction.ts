@@ -17,7 +17,8 @@ export const getExpectedAction = (
   if (
     lastInputType === "ACCEL_SET" &&
     (vehicle?.speed ?? 0) > 0 &&
-    stateValue.startsWith("ST_")
+    stateValue.startsWith("ST_") &&
+    stateValue !== "ST_DONE_WAIT_SIGNAL_OFF"
   ) {
     return null;
   }
@@ -66,6 +67,8 @@ export const getExpectedAction = (
       return { label: t("actionMoveOff"), hint: "x f" };
     case "ST_GOING_STRAIGHT":
       return { label: t("expectedAccel"), hint: "j 1" };
+    case "ST_DONE_WAIT_SIGNAL_OFF":
+      return { label: t("actionSignalOff"), hint: ". o" };
     case "ST_PARK_CHECK_RM":
       return { label: t("actionCheckRmRear"), hint: "r i" };
     case "ST_PARK_SIGNAL_LEFT":
